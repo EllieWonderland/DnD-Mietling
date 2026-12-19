@@ -42,6 +42,28 @@
   color: var(--text-dim);
 }
 
+.modal-known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.modal-known-item {
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--bg-dark);
+  border: 1px solid var(--gray-dim);
+  border-radius: 6px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.modal-known-item.is-selected { border-color: var(--red-mid); }
+.modal-known-hp { color: var(--text-dim); }
+
 .modal-field--color {
   margin-top: 2px;
 }

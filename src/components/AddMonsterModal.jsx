@@ -1,7 +1,7 @@
-import { useState, useId } from 'react'
+import { useState, useId, useMemo } from 'react'
 import ColorPicker from './ColorPicker.jsx'
 import Modal from './Modal.jsx'
-import { findRememberedMonsterHp } from '../utils/monsterHpMemory.js'
+import { findRememberedMonsterHp, listRememberedMonsters, filterRememberedMonsters } from '../utils/monsterHpMemory.js'
 import './AddMonsterModal.css'
 
 export default function AddMonsterModal({ onAdd, onClose, title = 'Monster hinzufügen', isAlly = false }) {
@@ -12,6 +12,8 @@ export default function AddMonsterModal({ onAdd, onClose, title = 'Monster hinzu
   const [hp, setHp] = useState(null)
   const [color, setColor] = useState(null)
   const titleId = useId()
+  const known = useMemo(() => isAlly ? [] : listRememberedMonsters(), [isAlly])
+  const suggestions = filterRememberedMonsters(name, known)
   const remembered = isAlly ? null : findRememberedMonsterHp(name)
   const effectiveHp = hp ?? (remembered ? String(remembered.hp) : '')
 
@@ -39,6 +41,21 @@ export default function AddMonsterModal({ onAdd, onClose, title = 'Monster hinzu
             placeholder={isAlly ? 'z.B. Stadtwache' : 'z.B. Goblin'}
             className="modal-input"
           />
+          {suggestions.length > 0 && (
+            <div className="modal-known" role="group" aria-label="Gespeicherte Monster">
+              {suggestions.map(record => (
+                <button
+                  key={record.name}
+                  type="button"
+                  className={`modal-known-item${record.id === remembered?.id ? ' is-selected' : ''}`}
+                  aria-pressed={record.id === remembered?.id}
+                  onClick={() => { setName(record.name); setHp(null) }}
+                >
+                  {record.name} <span className="modal-known-hp">{record.hp} HP</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="modal-row">

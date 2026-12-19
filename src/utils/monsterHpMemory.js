@@ -61,3 +61,18 @@ export function findRememberedMonsterHp(name, history = readHistory()) {
   }
   return null
 }
+
+// One entry per name (newest wins), alphabetical, for picking in the add dialog.
+export function listRememberedMonsters(history = readHistory()) {
+  const byName = new Map()
+  for (const record of history) {
+    if (validRecord(record)) byName.set(nameKey(record.name), record)
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'de-DE'))
+}
+
+// Substring match on the normalized name, so "gob" finds "Goblin Boss".
+export function filterRememberedMonsters(query, list) {
+  const key = nameKey(query)
+  return key ? list.filter(record => nameKey(record.name).includes(key)) : list
+}

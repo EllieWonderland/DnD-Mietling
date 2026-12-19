@@ -4,6 +4,8 @@ import {
   reconcileMonsterHpHistory,
   findRememberedMonsterHp,
   rememberDefeatedMonsters,
+  listRememberedMonsters,
+  filterRememberedMonsters,
 } from './monsterHpMemory.js'
 
 const monster = (changes = {}) => ({
@@ -111,4 +113,18 @@ test('persistence restores approved choices, ignores malformed storage and survi
   window.localStorage.getItem = () => { throw new Error('Storage unavailable') }
   assert.equal(findRememberedMonsterHp('Ork').hp, 10)
   delete globalThis.window
+})
+
+test('saved monsters are listed once per name, newest HP, alphabetical and filterable', () => {
+  const history = reconcileMonsterHpHistory([], [
+    monster({ id: 'a', name: 'Ork', rememberedHp: 15 }),
+    monster({ id: 'b', name: 'Goblin Boss', rememberedHp: 21 }),
+    monster({ id: 'c', name: 'goblin  boss', rememberedHp: 25 }),
+    monster({ id: 'd', name: 'Bandit', rememberedHp: 11 }),
+  ])
+  const list = listRememberedMonsters([...history, { id: 'old', name: 'Wolf', hp: 9, source: 'damage' }])
+  assert.deepEqual(list.map(r => [r.name, r.hp]), [['Bandit', 11], ['goblin  boss', 25], ['Ork', 15]])
+  assert.deepEqual(filterRememberedMonsters(' GOB ', list).map(r => r.hp), [25])
+  assert.equal(filterRememberedMonsters('', list), list)
+  assert.deepEqual(filterRememberedMonsters('Drache', list), [])
 })

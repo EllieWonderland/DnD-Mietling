@@ -304,8 +304,11 @@ export default function ParticipantCard({
       onKill(saveKillHp ? killHp : null)
       return
     }
-    setSaveKillHp(false)
-    setKillHpInput(p.maxHp > 0 && !p.maxHpEstimated ? String(p.maxHp) : '')
+    // Damage 0 means nobody counted, so nothing is suggested for saving.
+    const damage = p.damage > 0 ? p.damage : 0
+    const knownMaxHp = p.maxHp > 0 && !p.maxHpEstimated ? p.maxHp : 0
+    setSaveKillHp(damage > 0)
+    setKillHpInput(String(knownMaxHp || damage || ''))
     setArmed('kill')
   }
 
