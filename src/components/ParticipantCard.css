@@ -1,868 +1,146 @@
-.participant-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--bg-card);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  position: relative;
-}
+.participant-card { position: relative; display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 
-.card-player  { border-color: var(--border-gold); }
-.card-monster { border-color: var(--border-red); background: #1e1414; }
-.card-ally    { border-color: #3a6ea8; background: #111820; }
+.card-player  { --type: var(--player);  --type-bg: var(--player-bg); }
+.card-monster { --type: var(--monster); --type-bg: var(--monster-bg); }
+.card-ally    { --type: var(--ally);    --type-bg: var(--ally-bg); }
 
-/* ── AM ZUG ──
-   The active border used to be the type colour turned up a notch — gold on a
-   gold player card, red on a red monster card — which nobody at the table
-   could tell apart from across the room. The turn now has its own colour that
-   no card type, status or colour ring uses, plus a tab naming it. The doubled
-   class outranks bloodied/dying/down, which would otherwise repaint the border. */
-.participant-card.card-active {
-  border-color: var(--turn-ring) !important;
-  box-shadow: 0 0 0 3px var(--turn-ring), 0 0 32px var(--turn-glow) !important;
-  animation: none;
-  z-index: 1;
-}
-
-.card-player.card-active  { background: #2e2416 !important; }
-.card-monster.card-active { background: #2a1414 !important; }
-.card-ally.card-active    { background: #152030 !important; }
-
-.participant-card.card-active::after {
-  content: '▶ Am Zug';
-  position: absolute;
-  top: -10px;
-  left: 14px;
-  padding: 1px 9px;
-  border-radius: 999px;
-  background: var(--turn-ring);
-  color: #1a1410;
-  font-family: var(--font-title);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.5;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.card-bloodied {
-  border-color: var(--red-bright) !important;
-  background: #221010 !important;
-}
-
-.card-dying {
-  border-color: #cc3333 !important;
-  background: #1e1010 !important;
-  animation: dying-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes dying-pulse {
-  0%, 100% { box-shadow: 0 0 0 2px #cc333350, 0 0 18px #cc333330; }
-  50%       { box-shadow: 0 0 0 2px #ff5555,   0 0 28px #cc333360; }
-}
-
-.skull-btn:hover { opacity: 1 !important; border-color: #cc3333 !important; color: #ff6666 !important; background: #2a1010 !important; }
-
-/* Initiative badge */
+/* Initiative: the coloured block tells player, monster and ally apart. */
 .card-initiative {
-  font-family: var(--font-title);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--gold);
-  min-width: 46px;
-  text-align: center;
-  flex-shrink: 0;
-  line-height: 1;
-}
-.card-monster .card-initiative { color: #cc5555; }
-.card-ally    .card-initiative { color: #66aadd; }
-
-/* Card body fills remaining space */
-.card-body {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-/* ── NAME ROW ── */
-.card-name-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.card-name {
-  font-family: var(--font-title);
-  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
-  font-weight: 600;
-  color: var(--gold-light);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.monster-name { color: #ff9999; }
-
-.conditions-inline {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.condition-icon { font-size: 1.05rem; line-height: 1; }
-
-.condition-bloodied {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 0 4px #ff3333aa);
-  animation: bloodied-glow 2s ease-in-out infinite alternate;
+  flex-shrink: 0;
+  width: 84px;
+  border-radius: 15px 0 0 15px;
+  background: var(--type-bg);
+  color: var(--type);
+  font-family: var(--font-title);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes bloodied-glow {
-  from { filter: drop-shadow(0 0 2px #ff222266); transform: scale(1); }
-  to   { filter: drop-shadow(0 0 6px #ff4444dd); transform: scale(1.08); }
-}
+/* ── AM ZUG ──
+   Readable from across the room: a cardboard frame plus the Mietling's sign
+   hanging from the initiative. No card type or status uses this colour. */
+.card-active { border-color: var(--sign); box-shadow: 0 0 0 3px var(--sign); background: var(--raised); z-index: 1; }
 
-/* ── CONDITION & STATUS CHIPS ROW ── */
-.card-chips-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+.card-active .card-initiative::before {
+  content: '';
+  order: 1;
+  width: 32px;
+  height: 10px;
   margin-top: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 10' fill='none' stroke='%23edcf99' stroke-width='1.5'%3E%3Cpath d='M3 10 16 1l13 9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+.card-active .card-initiative::after {
+  content: 'Am Zug';
+  order: 2;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: var(--sign);
+  color: var(--sign-ink);
+  font-size: 15px;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+
+.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px 12px 12px 16px; }
+
+.card-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.card-name { min-width: 0; font-family: var(--font-title); font-size: 24px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-chips-row:empty { display: none; }
+.card-actions { display: flex; gap: 4px; margin-left: auto; }
+.card-actions .btn-ghost:not(.revive-btn) { border-color: transparent; }
+
+.monster-color-token { width: 20px; height: 20px; border: 3px solid; border-radius: 50%; flex-shrink: 0; }
+
+/* ── CHIPS ── Active ones are filled solid, so they read on the TV too. */
+.card-chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .status-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  background: #1e1814;
-  border: 1px solid var(--border-gold);
-  color: var(--text-main);
-  line-height: 1.2;
-  transition: all 0.15s ease;
-  user-select: none;
-  cursor: pointer;
-}
-
-.status-chip:hover {
-  border-color: var(--gold-light);
-  transform: translateY(-1px);
-}
-
-/* Specific chip variations */
-.chip-bloodied {
-  background: #2a1010;
-  border-color: var(--red-bright);
-  color: #ff9999;
-  box-shadow: 0 0 8px rgba(204, 34, 34, 0.4);
-  cursor: default;
-}
-
-.chip-conc {
-  background: #1e142e;
-  border-color: #9060d0;
-  color: #d8b4fe;
-}
-/* Active states are filled solid: an outlined chip with a slightly brighter
-   border was too close to its "off" look to spot at a glance or on the TV. */
-.chip-conc.chip-active {
-  background: #7c3aed;
-  border-color: #d8b4fe;
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(167, 115, 250, 0.7);
-}
-
-.chip-blessed {
-  background: #1e1814;
-  border-color: #7a6215;
-  color: var(--text-dim);
-}
-.chip-blessed.chip-active {
-  background: #b8901a;
-  border-color: #fef08a;
-  color: #1a1410;
-  box-shadow: 0 0 12px var(--active-glow);
-}
-
-.chip-hidden {
-  background: #141c1c;
-  border-color: #3a5555;
-  color: var(--text-dim);
-}
-.chip-hidden.chip-active {
-  background: #0f766e;
-  border-color: #5eead4;
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
-}
-
-.chip-flying {
-  background: #141a28;
-  border-color: #3b5070;
-  color: var(--text-dim);
-}
-.chip-flying.chip-active {
-  background: #1d4ed8;
-  border-color: #93c5fd;
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(96, 165, 250, 0.6);
-}
-
-.chip-condition {
-  background: #241d14;
-  border-color: rgba(201, 162, 39, 0.45);
-  color: var(--gold-light);
-  cursor: default;
-}
-
-.chip-add {
-  background: transparent;
-  border: 1px dashed var(--border-gold);
-  color: var(--gold-light);
-  padding: 4px 8px;
-  font-size: 0.76rem;
-}
-.chip-add:hover {
-  background: #2a2016;
-  border-color: var(--gold);
-  border-style: solid;
-}
-
-.chip-skull {
-  background: #221212;
-  border-color: #7a2a2a;
-  color: #ff8888;
-  font-size: 0.76rem;
-}
-.chip-skull:hover {
-  background: #3a1515;
-  border-color: var(--red-bright);
-}
-
-.chip-remove-btn {
-  background: transparent;
-  color: inherit;
-  font-size: 0.72rem;
-  margin-left: 3px;
-  opacity: 0.55;
-  padding: 0 3px;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.chip-remove-btn:hover {
-  opacity: 1;
-  color: #ff8888;
-}
-
-/* ── CONCENTRATION MODAL ── */
-.conc-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 200;
-}
-
-.conc-modal-box {
-  background: #1a1228;
-  border: 2px solid #9060d0;
-  border-radius: 12px;
-  padding: 22px 24px;
-  min-width: 280px;
-  max-width: 360px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 0 40px #9060d055;
-}
-
-.conc-modal-title {
-  font-family: var(--font-title);
-  font-size: 1.15rem;
-  color: #c090ff;
-  font-weight: 700;
-}
-
-.conc-modal-text {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-}
-
-.conc-modal-input-row {
-  display: flex;
   gap: 8px;
-  align-items: center;
-}
-
-.conc-dmg-input {
-  width: 80px;
-  padding: 5px 8px;
-  background: var(--bg-dark);
-  border: 1px solid #9060d0;
-  border-radius: 5px;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  text-align: center;
-}
-.conc-dmg-input:focus { outline: none; border-color: #c090ff; }
-
-.conc-check-btn {
-  padding: 5px 12px;
-  background: #2a1a4a;
-  border: 1px solid #9060d0;
-  border-radius: 5px;
-  color: #c090ff;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
-.conc-check-btn:hover { background: #3d2060; border-color: #c090ff; }
+button.status-chip:hover { color: var(--text); border-color: var(--line-strong); }
+.status-chip.chip-active { background: var(--slate); border-color: var(--slate); color: var(--text); }
+.chip-condition { background: var(--leather); border-color: var(--leather); color: var(--text); }
+.chip-bloodied { background: var(--blood); border-color: var(--blood); color: var(--text); }
 
-.conc-modal-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.chip-remove-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 38px; margin-right: -12px; }
 
-.conc-lose-btn {
-  flex: 1;
-  padding: 6px 10px;
-  background: #3a1010;
-  border: 1px solid var(--red-bright);
-  border-radius: 5px;
-  color: #ff8888;
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.conc-lose-btn:hover { background: #5a1a1a; }
+/* ── SCHADEN ── In the name row, so it stays put when chips are added. */
+.card-monster .card-name { flex: 1 1 200px; }
+.monster-controls-row { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.damage-group { display: flex; align-items: baseline; gap: 8px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.damage-label { font-size: 14px; color: var(--text-2); }
+.damage-value { font-family: var(--font-title); font-size: 32px; font-weight: 600; line-height: 1; }
+.damage-max { font-size: 16px; color: var(--text-2); }
+.damage-input { width: 72px; }
+.dmg-btn .lucide { color: var(--monster); }
+.dmg-btn-minus .lucide { color: var(--ok); }
+.monster-down-hint { font-size: 14px; font-weight: 600; color: var(--monster); white-space: nowrap; }
 
-.conc-cancel-btn {
-  padding: 6px 12px;
-  background: transparent;
-  border: 1px solid var(--gray-dim);
-  border-radius: 5px;
-  color: var(--text-dim);
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.conc-cancel-btn:hover { border-color: var(--text-dim); color: var(--text-main); }
+.kill-hp-prompt { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 8px 8px 8px 16px; border-radius: 10px; background: var(--well); font-size: 14px; }
+.kill-hp-choice,
+.kill-hp-value { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.kill-hp-choice { cursor: pointer; }
+.kill-hp-prompt .btn { margin-left: auto; }
 
-/* ── MONSTER CONTROLS ROW ── */
-.monster-body { gap: 4px; }
-
-.monster-controls-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-.monster-toggles-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.damage-group {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.damage-label {
-  font-size: 0.68rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.damage-value {
-  font-family: var(--font-title);
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #ff9999;
-  line-height: 1;
-}
-
-.damage-max { font-size: 0.95rem; color: var(--text-dim); }
-
-.damage-input {
-  width: 68px;
-  padding: 5px 8px;
-  background: var(--bg-dark);
-  border: 1px solid var(--gray-dim);
-  border-radius: 5px;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-align: center;
-  flex-shrink: 0;
-}
-.damage-input:focus { outline: none; border-color: var(--red-mid); }
-
-.dmg-btn {
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: #4a1a1a;
-  color: #ff8888;
-  border: 1px solid #7a2a2a;
-  transition: background 0.15s;
-  flex-shrink: 0;
-}
-.dmg-btn:hover { background: #6a2222; }
-
-.monster-sep {
-  width: 1px; height: 28px;
-  background: var(--gray-dim);
-  flex-shrink: 0;
-  margin: 0 2px;
-}
-
-.monster-btn {
-  padding: 5px 8px;
-  border-radius: 5px;
-  font-size: 1rem;
-  background: transparent;
-  border: 1px solid var(--gray-dim);
-  color: var(--text-dim);
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-
-.monster-btn:hover  { border-color: var(--text-dim); color: var(--text-main); }
-.bloodied-active    { border-color: var(--red-bright) !important; color: #ff6666 !important; background: #2a1010 !important; }
-.kill-btn:hover     { border-color: var(--red-bright); color: var(--red-bright); background: #2a1010; }
-.remove-btn:hover   { border-color: #888; color: #ccc; }
-
-/* ── ALLY STYLES ── */
-.ally-name { color: #99ccff; }
-
-.ally-body { gap: 4px; }
-
-/* Duplicate, ☠ and ✕ sit at the end of the chip row. */
-.ally-controls-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-}
-
-/* ── DEATH SAVES ── */
-.death-saves-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.ds-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ds-label {
-  font-size: 0.68rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.ds-circles {
-  display: flex;
-  gap: 6px;
-}
-
-.ds-circle {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.15s;
-  flex-shrink: 0;
-}
-
-.ds-circle-success { border: 2px solid #44aa66; }
-.ds-circle-failure { border: 2px solid #cc3333; }
-
-.ds-circle-success.ds-filled { background: #44aa66; box-shadow: 0 0 7px #44aa6680; }
-.ds-circle-failure.ds-filled { background: #cc3333; box-shadow: 0 0 7px #cc333380; }
-
-.ds-circle:hover { opacity: 0.75; }
-
-/* ── CARD EDIT BUTTON ── */
-.card-edit-btn {
-  align-self: flex-start;
-  flex-shrink: 0;
-  padding: 4px 6px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  font-size: 0.85rem;
-  color: var(--text-dim);
-  opacity: 0;
-  transition: all 0.15s;
-  cursor: pointer;
-  margin-top: 2px;
-}
-
-.participant-card:hover .card-edit-btn {
-  opacity: 0.55;
-  border-color: var(--gray-dim);
-}
-
-.card-edit-btn:hover {
-  opacity: 1 !important;
-  border-color: var(--gold) !important;
-}
-
-/* ── INLINE EDIT FORM ── */
-.card-edit-body {
-  gap: 8px !important;
-}
-
-.card-edit-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.card-edit-name {
-  flex: 1;
-  min-width: 120px;
-  padding: 5px 8px;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-gold);
-  border-radius: 5px;
-  color: var(--gold-light);
-  font-family: var(--font-title);
-  font-size: 1rem;
-}
-.card-edit-name:focus { outline: none; border-color: var(--gold); }
-
-.card-edit-num-group {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.card-edit-label {
-  font-size: 0.65rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-.card-edit-num {
-  width: 58px;
-  padding: 5px 6px;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-gold);
-  border-radius: 5px;
-  color: var(--gold-light);
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-align: center;
-}
-.card-edit-num:focus { outline: none; border-color: var(--gold); }
-
-.card-edit-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.card-edit-confirm {
-  padding: 5px 14px;
-  background: #2a1e08;
-  border: 1px solid var(--border-gold);
-  border-radius: 5px;
-  color: var(--gold);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.card-edit-confirm:hover { background: #3a2e10; }
-
-.card-edit-cancel {
-  padding: 5px 10px;
-  background: transparent;
-  border: 1px solid var(--gray-dim);
-  border-radius: 5px;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.card-edit-cancel:hover { border-color: var(--text-dim); color: var(--text-main); }
-
-.card-edit-color-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
-  padding: 8px;
-  background: rgba(0, 0, 0, 0.25);
-  border-radius: 6px;
-  border: 1px solid rgba(201, 162, 39, 0.2);
-}
-
-/* Monster color token badge (represents miniature base ring) */
-.monster-color-token {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.6), inset 0 0 2px rgba(0, 0, 0, 0.4);
-  flex-shrink: 0;
-  position: relative;
-}
-
-.monster-color-token-inner {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.35);
-}
-
-/* ── DISPLAY MODE SPECIFIC CARD STYLES ── */
-.card-display-only {
-  padding: 16px 22px;
-  gap: 18px;
-  border-radius: 12px;
-}
-
-.card-display-only .card-initiative {
-  font-size: 2.3rem;
-  min-width: 52px;
-}
-
-.card-display-only .card-name {
-  font-size: 1.55rem;
-  font-weight: 700;
-}
-
-.card-display-only .condition-icon {
-  font-size: 1.35rem;
-}
-
-.card-display-only .damage-group {
-  margin-top: 2px;
-  gap: 8px;
-}
-
-.card-display-only .damage-label {
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-}
-
-.card-display-only .damage-value {
-  font-size: 1.9rem;
-}
-
-.card-display-only .damage-max {
-  font-size: 1.15rem;
-}
-
-.card-display-only .monster-color-token {
-  width: 22px;
-  height: 22px;
-  border-width: 2.5px;
-}
-
-/* The TV only ever shows chips that are on, so they can be large. */
-.card-display-only .status-chip {
-  font-size: 1.02rem;
-  padding: 5px 13px;
-  cursor: default;
-}
-
-.card-display-only.card-active::after {
-  top: -12px;
-  font-size: 0.8rem;
-  padding: 1px 12px;
-}
-
-
+/* ── TODESWÜRFE ── */
+.card-dying { border-color: var(--monster); }
+.card-dying.card-active { border-color: var(--sign); }
+.death-saves-row { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+.death-saves-row .btn { margin-left: auto; }
+.ds-group { display: flex; align-items: center; gap: 12px; }
+.ds-label { font-size: 14px; color: var(--text-2); }
+.ds-circles { display: flex; }
+/* The ring is 24px, the tap area 40px. */
+.ds-circle { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.ds-circle::before { content: ''; width: 24px; height: 24px; border: 2px solid var(--ds); border-radius: 50%; }
+.ds-circle.ds-filled::before { background: var(--ds); }
+.ds-circle-success { --ds: var(--ok); }
+.ds-circle-failure { --ds: var(--monster); }
 
 /* ── GEFALLEN: Spieler/Verbündete bleiben sichtbar, statt gelöscht zu werden ── */
-.card-dead {
-  border-color: #4a4440 !important;
-  background: #16130f !important;
-  box-shadow: none !important;
-  opacity: 0.62;
-}
+.card-dead { background: transparent; }
+.card-dead .card-initiative { background: transparent; color: var(--muted); }
+.card-dead .card-name { color: var(--muted); text-decoration: line-through; }
+.card-dead-label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
 
-.card-dead .card-initiative { color: var(--gray-text) !important; }
-.card-dead .card-name { color: var(--gray-text); text-decoration: line-through; }
+/* ── BEARBEITEN ── */
+.card-edit-body { gap: 12px; }
+.card-edit-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.card-edit-name { flex: 1; min-width: 160px; }
+.card-edit-num-group { display: flex; align-items: center; gap: 8px; }
+.card-edit-num { width: 72px; }
+.card-edit-color-field { display: flex; flex-direction: column; gap: 8px; }
+.card-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.card-move-group { display: flex; gap: 4px; margin-right: auto; }
 
-.card-dead-body { gap: 8px; }
+/* ── KONZENTRATION ── */
+.conc-modal-input-row { display: flex; gap: 8px; }
+.conc-modal-input-row .field { width: 112px; }
 
-.card-dead-skull {
-  font-size: 1.3rem;
-  line-height: 1;
-  color: #cc5555;
-  flex-shrink: 0;
-}
+/* ── TV ── The rows are zoomed from JS, so these are only proportions. */
+.card-display-only .status-chip { min-height: 32px; font-size: 16px; }
+.card-display-only .damage-value { font-size: 40px; }
+.card-display-only .damage-max { font-size: 20px; }
+.card-display-only .ds-circle { width: 32px; height: 32px; cursor: default; }
 
-.card-dead-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gray-text);
-  border: 1px solid var(--gray-dim);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-
-.card-dead-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.revive-btn {
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-.revive-btn:hover { border-color: #4a9a5a; color: #8fe0a0; background: #0f2214; }
-
-/* Zweistufiges Entfernen: der erste Tipp scharfschaltet nur */
-.remove-armed {
-  border-color: var(--red-bright) !important;
-  color: #ff8888 !important;
-  background: #2a1010 !important;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.kill-hp-prompt {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-red);
-  border-radius: 6px;
-  font-size: 0.8rem;
-}
-
-.kill-hp-choice,
-.kill-hp-value {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.kill-hp-choice {
-  min-height: 36px;
-  cursor: pointer;
-}
-
-.kill-hp-choice input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--red-mid);
-}
-
-.kill-hp-value .damage-input { width: 90px; }
-.kill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-.dmg-btn-minus {
-  background: #1a3a24;
-  color: #88dd9e;
-  border-color: #2a7a44;
-}
-.dmg-btn-minus:hover { background: #225532; }
-
-/* ── Monster rechnerisch besiegt (Schaden >= max HP) ── */
-.card-monster-down {
-  border-color: #ff4444 !important;
-  background: #2a0f0f !important;
-}
-
-.monster-down-hint {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid #ff4444;
-  background: #3a1010;
-  color: #ff9999;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  animation: monsterDownPulse 1.4s ease-in-out infinite;
-}
-
-.kill-btn-suggested {
-  border-color: #ff4444 !important;
-  color: #ff8888 !important;
-  background: #2a1010 !important;
-  animation: monsterDownPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes monsterDownPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.5); }
-  50%      { box-shadow: 0 0 10px 2px rgba(255, 68, 68, 0.45); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .monster-down-hint,
-  .kill-btn-suggested { animation: none; }
-}
-
-/* ── Tastatur-Alternative zum Ziehen ── */
-.card-move-group {
-  display: flex;
-  gap: 4px;
-  margin-right: auto;
-}
-
-.card-move-btn {
-  min-width: 36px;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.card-move-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+/* Hochformat: Schaden in einer eigenen Zeile unter Name und Aktionen */
+@media (max-width: 1000px) {
+  .participant-card:not(.card-display-only) .monster-controls-row { order: 1; width: 100%; justify-content: flex-end; }
 }

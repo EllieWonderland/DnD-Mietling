@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check, Tv } from 'lucide-react'
 import ConnectionBadge from './ConnectionBadge.jsx'
 import QrCode from './QrCode.jsx'
 import { buildDisplayUrl, rotateRoomId } from '../utils/session.js'
@@ -40,10 +41,10 @@ export default function TvConnectPanel({ room, connectionStatus, connectionSince
   }
 
   return (
-    <div className={`tv-connect${open ? ' tv-connect-open' : ''}`}>
-      <button className="tv-connect-toggle" onClick={() => setOpen(o => !o)}>
-        <span>📺 TV verbinden</span>
-        <span className="tv-connect-meta">
+    <div className="tv-connect">
+      <button className="tv-connect-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span><Tv aria-hidden="true" /> TV verbinden</span>
+        <span>
           {connectionStatus && (
             <ConnectionBadge status={connectionStatus} since={connectionSince} />
           )}
@@ -55,18 +56,18 @@ export default function TvConnectPanel({ room, connectionStatus, connectionSince
         <div className="tv-connect-body">
           <p className="tv-connect-hint">
             QR-Code scannen oder die Adresse am Fernseher öffnen. Sie enthält
-            den Raum-Code — nur wer sie hat, sieht die Session.
+            den Raum-Code. Nur wer sie hat, sieht die Session.
           </p>
           <div className="tv-connect-qr">
             <QrCode value={url} size={196} />
           </div>
           <div className="tv-connect-url">{url}</div>
           <div className="tv-connect-actions">
-            <button className="tv-connect-btn" onClick={copyUrl}>
-              {copied ? '✓ Kopiert' : 'Adresse kopieren'}
+            <button className="btn" onClick={copyUrl}>
+              {copied ? <><Check aria-hidden="true" /> Kopiert</> : 'Adresse kopieren'}
             </button>
             <button
-              className={`tv-connect-btn tv-connect-btn-ghost${confirmRotate ? ' tv-connect-armed' : ''}`}
+              className={`btn ${confirmRotate ? 'btn-danger' : 'btn-ghost'}`}
               onClick={rotate}
               title="Erzeugt einen neuen Raum-Code; verbundene Geräte fliegen raus"
             >

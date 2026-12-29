@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import useBackNavigation from '../hooks/useBackNavigation.js'
 import orchestralWin from '../orchestral_win.mp3'
+import mietlingLogo from '../assets/images/mietling.webp'
 import './VictoryOverlay.css'
 
 export default function VictoryOverlay({ onEnd, onContinue, muted = false, displayOnly = false }) {
@@ -14,19 +15,18 @@ export default function VictoryOverlay({ onEnd, onContinue, muted = false, displ
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
 
-    const particles = Array.from({ length: 180 }, () => createParticle(canvas))
+    // One burst, then calm: a particle that burnt out is not replaced.
+    let particles = Array.from({ length: 180 }, () => createParticle(canvas))
     let animId
 
     function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      particles.forEach((p, i) => {
+      particles.forEach(p => {
         p.y += p.vy
         p.x += p.vx
         p.vy += 0.12
         p.life -= p.decay
         p.rotation += p.rotSpeed
-
-        if (p.life <= 0) particles[i] = createParticle(canvas)
 
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -36,10 +36,11 @@ export default function VictoryOverlay({ onEnd, onContinue, muted = false, displ
         ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.5)
         ctx.restore()
       })
-      animId = requestAnimationFrame(animate)
+      particles = particles.filter(p => p.life > 0)
+      if (particles.length > 0) animId = requestAnimationFrame(animate)
     }
 
-    animate()
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) animate()
 
     let audio = null
     if (!muted) {
@@ -56,15 +57,16 @@ export default function VictoryOverlay({ onEnd, onContinue, muted = false, displ
   // No backdrop handler: ending a combat wipes the autosave, so it must take a
   // deliberate press on the button — not a stray tap next to it.
   return (
-    <div className="victory-overlay">
-      <canvas ref={canvasRef} className="victory-canvas" />
-      <div className="victory-content">
-        <div className="victory-text">VICTORY</div>
-        <div className="victory-sub">Der Kampf ist gewonnen!</div>
+    <div className="result-overlay result-victory">
+      <canvas ref={canvasRef} className="result-canvas" />
+      <div className="stage result-content">
+        <img src={mietlingLogo} alt="" className="stage-logo" />
+        <div className="result-title">Sieg</div>
+        <div className="result-sub">Der Kampf ist gewonnen</div>
         {!displayOnly && (
           <div className="overlay-actions">
-            <button className="victory-btn" onClick={onEnd}>Kampf beenden</button>
-            <button className="overlay-btn-ghost" onClick={onContinue}>Doch weiterkämpfen</button>
+            <button className="btn btn-primary" onClick={onEnd}>Kampf beenden</button>
+            <button className="btn" onClick={onContinue}>Doch weiterkämpfen</button>
           </div>
         )}
       </div>
@@ -73,7 +75,7 @@ export default function VictoryOverlay({ onEnd, onContinue, muted = false, displ
 }
 
 function createParticle(canvas) {
-  const colors = ['#c9a227', '#e8c547', '#ffdf80', '#fff0a0', '#f0c040', '#ffffff', '#ffd700']
+  const colors = ['#edcf99', '#f3ead6', '#e0a878', '#8fbcd4', '#72855a']
   return {
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height * 0.5 - 50,

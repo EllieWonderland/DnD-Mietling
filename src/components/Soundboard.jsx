@@ -1,17 +1,9 @@
 import { useState } from 'react'
+import { Square, Volume2 } from 'lucide-react'
 import './Soundboard.css'
 import { getEffectGroups, VIDEO_SCENES } from './soundboardData.jsx'
 import MoodMixer from './MoodMixer.jsx'
 import MusicLibrary from './MusicLibrary.jsx'
-
-// Stop icon (for stopping scene)
-function StopIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
-    </svg>
-  )
-}
 
 export default function Soundboard({
   playingMusicKey,
@@ -37,8 +29,9 @@ export default function Soundboard({
 
   return (
     <div className="soundboard">
-      <div className="soundboard-header">Soundboard</div>
-      <div className="sb-volume-wrap" aria-label="Lautstaerke">
+      <h2 className="soundboard-header">Soundboard</h2>
+      <div className="sb-volume">
+        <Volume2 aria-hidden="true" />
         <input
           type="range"
           min="0"
@@ -46,34 +39,33 @@ export default function Soundboard({
           step="0.01"
           value={volume}
           onChange={e => onVolumeChange(parseFloat(e.target.value))}
-          className="sb-volume-slider"
-          aria-label="Lautstaerke"
+          aria-label="Lautstärke"
         />
       </div>
 
       <div className="sb-tabs" role="tablist">
         <button
-          className={`sb-tab${openTab === 'music' ? ' sb-tab-active' : ''}`}
+          className={`btn${openTab === 'music' ? ' sb-tab-active' : ''}`}
           onClick={() => toggle('music')}
           aria-expanded={openTab === 'music'}
         >
-          <span className="sb-tab-label">Musik</span>
-          {playingMusicKey && <span className="sb-tab-live" title="läuft">●</span>}
+          <span>Musik</span>
+          {playingMusicKey && <span className="sb-live-dot" title="läuft" />}
         </button>
         <button
-          className={`sb-tab${openTab === 'effects' ? ' sb-tab-active' : ''}`}
+          className={`btn${openTab === 'effects' ? ' sb-tab-active' : ''}`}
           onClick={() => toggle('effects')}
           aria-expanded={openTab === 'effects'}
         >
-          <span className="sb-tab-label">Soundeffekte</span>
+          <span>Soundeffekte</span>
         </button>
         <button
-          className={`sb-tab${openTab === 'scenes' ? ' sb-tab-active' : ''}`}
+          className={`btn${openTab === 'scenes' ? ' sb-tab-active' : ''}`}
           onClick={() => toggle('scenes')}
           aria-expanded={openTab === 'scenes'}
         >
-          <span className="sb-tab-label">Videoszenen</span>
-          {activeScene && <span className="sb-tab-live" title="läuft">●</span>}
+          <span>Videoszenen</span>
+          {activeScene && <span className="sb-live-dot" title="läuft" />}
         </button>
       </div>
 
@@ -101,19 +93,19 @@ export default function Soundboard({
       {openTab === 'effects' && (
         <div className="sb-panel">
           {getEffectGroups().map(group => (
-            <div key={group.name} className="sb-effect-group">
-              <div className="sb-effect-group-label">{group.name}</div>
-              <div className="sb-effects-grid">
+            <div key={group.name} className="sb-section">
+              <div className="sb-section-label">{group.name}</div>
+              <div className="sb-grid">
                 {group.tracks.map(track => (
                   <button
                     key={track.key}
-                    className="sb-icon-btn sb-effect-btn"
+                    className="sb-tile"
                     onClick={() => onPlayEffect(track)}
                     aria-label={track.label}
                     title={track.label}
                   >
-                    <span className="sb-icon-only"><track.Icon /></span>
-                    <span className="sb-btn-label">{track.label}</span>
+                    <track.Icon />
+                    <span className="sb-tile-label">{track.label}</span>
                   </button>
                 ))}
               </div>
@@ -126,11 +118,11 @@ export default function Soundboard({
         <div className="sb-panel">
           {activeScene && (
             <div className="sb-live-bar">
-              <span className="sb-live-dot">●</span>
+              <span className="sb-live-dot" />
               <span className="sb-live-text">{activeScene.label} läuft auf dem TV</span>
               {onToggleSceneFit && (
                 <button
-                  className="sb-live-fit"
+                  className="btn"
                   onClick={() => onToggleSceneFit(activeSceneKey)}
                   title={activeSceneFit === 'cover' ? 'Formatfüllend (Ränder ggf. beschnitten) — tippen für Anpassen' : 'Angepasst (ggf. schwarze Balken) — tippen für Formatfüllend'}
                   aria-label="Darstellung der Szene umschalten"
@@ -140,27 +132,27 @@ export default function Soundboard({
               )}
               {onStopScene && (
                 <button
-                  className="sb-live-stop"
+                  className="btn btn-icon"
                   onClick={onStopScene}
                   title="Szene stoppen"
                   aria-label="Szene stoppen"
                 >
-                  <StopIcon />
+                  <Square aria-hidden="true" />
                 </button>
               )}
             </div>
           )}
-          <div className="sb-scenes-grid">
+          <div className="sb-grid">
             {VIDEO_SCENES.map(scene => (
               <button
                 key={scene.key}
-                className={`sb-icon-btn sb-scene-btn${activeSceneKey === scene.key ? ' sb-playing' : ''}`}
+                className={`sb-tile${activeSceneKey === scene.key ? ' sb-playing' : ''}`}
                 onClick={() => onOpenScene(scene)}
                 aria-label={scene.label}
                 title={scene.label}
               >
-                <span className="sb-icon-only"><scene.Icon /></span>
-                <span className="sb-btn-label">{scene.label}</span>
+                <scene.Icon />
+                <span className="sb-tile-label">{scene.label}</span>
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { Square } from 'lucide-react'
 import { MUSIC_TRACKS } from './soundboardData.jsx'
 import { findBestTrack } from '../utils/moodSelector.js'
 import './MoodMixer.css'
@@ -29,18 +30,16 @@ export default function MoodMixer({ mood, onMoodChange, onCommit, onStop, playin
     <div className="mood-mixer">
       <div className="mm-preview">
         <span className="mm-preview-label">{preview?.label ?? '—'}</span>
-        {playingMusicKey === preview?.key && <span className="mm-live">● live</span>}
+        {playingMusicKey === preview?.key && <span className="mm-live"><span className="sb-live-dot" /> Läuft</span>}
         {playingMusicKey && onStop && (
           <button
             type="button"
-            className="mm-stop"
+            className="btn btn-icon"
             onClick={onStop}
             title="Musik stoppen"
             aria-label="Musik stoppen"
           >
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
-            </svg>
+            <Square aria-hidden="true" />
           </button>
         )}
       </div>

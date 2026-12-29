@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Settings } from 'lucide-react'
+import mietlingLogo from '../assets/images/mietling.webp'
 import Soundboard from './Soundboard.jsx'
 import SettingsDialog from './SettingsDialog.jsx'
 import TvConnectPanel from './TvConnectPanel.jsx'
@@ -56,87 +58,95 @@ export default function SessionSetup({
   return (
     <div className="setup-screen">
       <div className="setup-content">
-        <h1 className="setup-title">DnD Mietling</h1>
-        <p className="setup-subtitle">Wähle die Teilnehmer für diese Session</p>
+        <header className="setup-header">
+          <img src={mietlingLogo} alt="" className="setup-logo" />
+          <div>
+            <h1 className="setup-title">DnD Mietling</h1>
+            <p className="setup-subtitle">Wähle die Teilnehmer für diese Session</p>
+          </div>
+        </header>
 
-        <div className="player-list">
-          {players.map(p => (
-            <div
-              key={p.id}
-              className={`player-row ${selected.includes(p.id) ? 'selected' : ''}`}
-            >
-              <label className="player-check-label">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(p.id)}
-                  onChange={() => toggle(p.id)}
-                  className="player-checkbox"
-                />
-                <span className="player-name">{p.name}</span>
-              </label>
-              <div className="player-row-right">
+        <div className="setup-party">
+          <div className="setup-list-head" aria-hidden="true">
+            <span>Teilnehmer</span>
+            <span>Initiative</span>
+          </div>
+          <div className="player-list">
+            {players.map(p => (
+              <div
+                key={p.id}
+                className={`player-row ${selected.includes(p.id) ? 'selected' : ''}`}
+              >
+                <label className="player-check-label">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(p.id)}
+                    onChange={() => toggle(p.id)}
+                                    />
+                  <span className="player-name">{p.name}</span>
+                </label>
                 {selected.includes(p.id) && (
-                  <div className="init-input-wrap">
-                    <span className="init-label">Initiative</span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      className="init-input"
-                      value={initiatives[p.id] ?? ''}
-                      onChange={e => setInit(p.id, e.target.value)}
-                      placeholder="1"
-                      min="1"
-                      max="30"
-                    />
-                  </div>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    className="field init-input"
+                    value={initiatives[p.id] ?? ''}
+                    onChange={e => setInit(p.id, e.target.value)}
+                    placeholder="1"
+                    min="1"
+                    max="30"
+                    aria-label={`Initiative von ${p.name}`}
+                  />
                 )}
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <div className="setup-actions">
+            <button className="btn settings-open-btn" onClick={() => setShowSettings(true)}>
+              <Settings aria-hidden="true" /> Einstellungen
+            </button>
+            <button
+              className="btn btn-primary start-btn"
+              disabled={!canStart()}
+              onClick={() => onStart(selected, initiatives)}
+            >
+              Kampf beginnen
+            </button>
+          </div>
+          {showSettings && (
+            <SettingsDialog
+              players={players}
+              onSave={saveSettings}
+              onClose={() => setShowSettings(false)}
+            />
+          )}
+
         </div>
 
-        <button className="settings-open-btn" onClick={() => setShowSettings(true)}>
-          ⚙️ Einstellungen
-        </button>
-        {showSettings && (
-          <SettingsDialog
-            players={players}
-            onSave={saveSettings}
-            onClose={() => setShowSettings(false)}
+        <div className="setup-media">
+          <TvConnectPanel
+            room={room}
+            connectionStatus={connectionStatus}
+            connectionSince={connectionSince}
           />
-        )}
 
-        <button
-          className="start-btn"
-          disabled={!canStart()}
-          onClick={() => onStart(selected, initiatives)}
-        >
-          Kampf Beginnen
-        </button>
-
-        <TvConnectPanel
-          room={room}
-          connectionStatus={connectionStatus}
-          connectionSince={connectionSince}
-        />
-
-        <div className="setup-soundboard">
-          <Soundboard
-            playingMusicKey={playingMusicKey}
-            volume={volume}
-            onVolumeChange={onVolumeChange}
-            onPlayMusic={onPlayMusic}
-            onPlayEffect={onPlayEffect}
-            onOpenScene={onOpenScene}
-            onStopScene={onStopScene}
-            activeSceneKey={activeSceneKey}
-            activeSceneFit={activeSceneFit}
-            onToggleSceneFit={onToggleSceneFit}
-            mood={mood}
-            onMoodChange={onMoodChange}
-            onSelectMusic={onSelectMusic}
-            onStopMusic={onStopMusic}
-          />
+            <Soundboard
+              playingMusicKey={playingMusicKey}
+              volume={volume}
+              onVolumeChange={onVolumeChange}
+              onPlayMusic={onPlayMusic}
+              onPlayEffect={onPlayEffect}
+              onOpenScene={onOpenScene}
+              onStopScene={onStopScene}
+              activeSceneKey={activeSceneKey}
+              activeSceneFit={activeSceneFit}
+              onToggleSceneFit={onToggleSceneFit}
+              mood={mood}
+              onMoodChange={onMoodChange}
+              onSelectMusic={onSelectMusic}
+              onStopMusic={onStopMusic}
+            />
         </div>
       </div>
     </div>

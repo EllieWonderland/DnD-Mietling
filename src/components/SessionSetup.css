@@ -1,187 +1,64 @@
 .setup-screen {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* "safe center" zentriert, laesst aber den oberen Ueberhang scrollbar,
-     wenn der Inhalt hoeher wird als der Viewport. Browser ohne "safe"
-     ignorieren die Zeile und richten oben aus - ebenfalls scrollbar. */
-  justify-content: safe center;
   overflow-y: auto;
   padding:
-    max(20px, env(safe-area-inset-top))
-    max(0px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
-    max(0px, env(safe-area-inset-left));
-  background: var(--bg-dark);
-  background-image:
-    radial-gradient(ellipse at 50% 0%, #3d2e1a40 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 100%, #7a1a1a20 0%, transparent 60%);
+    max(24px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
 }
 
+/* Party on the left, TV and sound on the right; stacked on narrow screens. */
 .setup-content {
-  width: min(520px, 92vw);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  align-items: center;
-  /* Kein "margin: auto" mehr: als Flex-Item in einem scrollbaren Container
-     macht das den oberen Ueberhang unerreichbar (siehe todo.md, Punkt 22). */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+  max-width: 1120px;
   margin-inline: auto;
-  flex-shrink: 0;
 }
 
-.setup-title {
-  font-family: var(--font-title);
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  color: var(--gold);
-  text-shadow: 0 0 30px var(--gold-dim), 0 2px 4px #00000080;
-  letter-spacing: 0.08em;
-  text-align: center;
-}
+.setup-party,
+.setup-media { display: flex; flex-direction: column; gap: 16px; }
 
-.setup-subtitle {
-  font-size: 1rem;
-  color: var(--text-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+.setup-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 24px; }
+.setup-logo { width: 144px; height: 144px; flex-shrink: 0; }
+.setup-title { font-family: var(--font-title); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.setup-subtitle { margin-top: 8px; font-size: 16px; color: var(--text-2); }
 
-.player-list {
-  width: 100%;
+.setup-list-head {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: -8px;
+  padding: 0 12px 0 16px;
+  font-size: 14px;
+  color: var(--text-2);
 }
+.setup-list-head span:last-child { width: 72px; text-align: center; }
+
+.player-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 
 .player-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-gold);
-  border-radius: 8px;
-  transition: all 0.2s;
+  gap: 12px;
+  height: 60px;
+  padding: 0 12px 0 16px;
 }
+.player-row + .player-row { border-top: 1px solid var(--line); }
 
-.player-row.selected {
-  border-color: var(--gold);
-  background: #2e2416;
-  box-shadow: 0 0 12px var(--active-glow);
+.player-check-label { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; height: 100%; cursor: pointer; }
+.player-name { font-family: var(--font-title); font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-row:not(.selected) .player-name { color: var(--muted); }
+.init-input { width: 72px; font-size: 18px; font-weight: 600; }
+
+.setup-actions { display: flex; gap: 8px; }
+.start-btn { flex: 1; min-height: 56px; font-size: 18px; }
+.settings-open-btn { min-height: 56px; }
+
+@media (max-width: 820px) {
+  .setup-content { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .setup-logo { width: 96px; height: 96px; }
+  .setup-title { font-size: 32px; }
 }
-
-.player-check-label {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-}
-
-.player-checkbox {
-  width: 22px; height: 22px;
-  accent-color: var(--gold);
-  cursor: pointer;
-}
-
-.player-name {
-  font-family: var(--font-title);
-  font-size: 1.2rem;
-  color: var(--gold);
-  letter-spacing: 0.05em;
-}
-
-.player-row:not(.selected) .player-name {
-  color: var(--text-dim);
-}
-
-.init-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.init-label {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.init-input {
-  width: 64px;
-  padding: 6px 10px;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-gold);
-  border-radius: 6px;
-  color: var(--gold-light);
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.init-input:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 8px var(--active-glow);
-}
-
-.start-btn {
-  width: 100%;
-  padding: 18px;
-  background: linear-gradient(135deg, #7a6215, #c9a227, #7a6215);
-  color: var(--bg-dark);
-  font-family: var(--font-title);
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  border-radius: 8px;
-  transition: all 0.2s;
-  text-transform: uppercase;
-  box-shadow: 0 4px 20px #c9a22740;
-}
-
-.start-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 30px #c9a22770;
-}
-
-.start-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.setup-soundboard {
-  width: 100%;
-  margin-top: 8px;
-}
-
-.player-row-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-
-.settings-open-btn {
-  min-height: 44px;
-  padding: 8px 18px;
-  background: transparent;
-  border: 1px solid var(--border-gold);
-  border-radius: 8px;
-  color: var(--text-main);
-  font-size: 0.95rem;
-}
-
-.profile-edit-name {
-  flex: 1;
-  padding: 6px 10px;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-gold);
-  border-radius: 6px;
-  color: var(--gold-light);
-  font-family: var(--font-title);
-  font-size: 1.1rem;
-}
-.profile-edit-name:focus { outline: none; border-color: var(--gold); }
-

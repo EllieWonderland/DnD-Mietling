@@ -27,16 +27,16 @@ export default function ConditionsMenu({ conditions, onToggle, onSetExhaustionLe
     <Modal
       onClose={onClose}
       labelledBy={titleId}
-      overlayClassName="conditions-overlay"
-      className="conditions-menu"
+      className="modal-box"
     >
-        <div id={titleId} className="conditions-title">Zustände</div>
+        <div id={titleId} className="modal-title">Zustände</div>
         <div className="conditions-grid">
           {ALL_CONDITIONS.map(cond => (
-            <div key={cond}>
+            <div key={cond} className={cond === 'Exhaustion' && active(cond) ? 'exhaustion-cell' : undefined}>
               <button
-                className={`condition-btn ${active(cond) ? 'condition-active' : ''}`}
+                className={`btn${active(cond) ? ' condition-active' : ''}`}
                 onClick={() => onToggle(cond)}
+                aria-pressed={active(cond)}
               >
                 {DE_NAMES[cond]}
               </button>
@@ -45,20 +45,20 @@ export default function ConditionsMenu({ conditions, onToggle, onSetExhaustionLe
                   {[1, 2, 3, 4, 5].map(lv => (
                     <button
                       key={lv}
-                      className={`ex-level-btn ${exLevel === lv ? 'ex-active' : ''}`}
+                      className={`btn${exLevel === lv ? ' condition-active' : ''}`}
                       onClick={() => onSetExhaustionLevel(lv)}
                       title={`Level ${lv}: -${lv * 2} auf d20`}
                     >
                       {lv}
                     </button>
                   ))}
-                  <span className="ex-malus">(-{exLevel * 2} d20)</span>
+                  <span className="ex-malus">−{exLevel * 2} auf d20</span>
                 </div>
               )}
             </div>
           ))}
         </div>
-        <button className="conditions-close" onClick={onClose}>Schließen</button>
+        <button className="btn" onClick={onClose}>Schließen</button>
     </Modal>
   )
 }

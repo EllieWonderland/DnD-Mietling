@@ -1,4 +1,9 @@
 import { useState, useRef, useEffect, useId } from 'react'
+import {
+  ArrowDownToLine, Ban, BatteryLow, Check, ChevronDown, ChevronUp, CircleDot, Copy, Droplet, EarOff, EyeOff,
+  Feather, FlaskConical, Focus, Frown, Ghost, Hand, Heart, HeartPulse, Laugh, Link, Minus,
+  Moon, Mountain, Orbit, Pencil, Plus, Skull, Sun, VenetianMask, X, Zap,
+} from 'lucide-react'
 import ConditionsMenu from './ConditionsMenu.jsx'
 import Modal from './Modal.jsx'
 import ColorPicker from './ColorPicker.jsx'
@@ -6,31 +11,31 @@ import { getMonsterColor } from '../utils/monsterColors.js'
 import './ParticipantCard.css'
 
 const CONDITION_DATA = {
-  Blinded: { icon: '👁️', label: 'Blind' },
-  Charmed: { icon: '💜', label: 'Bezaubert' },
-  Deafened: { icon: '🔇', label: 'Taub' },
-  Exhaustion: { icon: '💀', label: 'Erschöpfung' },
-  Frightened: { icon: '😱', label: 'Verängstigt' },
-  Grappled: { icon: '🤝', label: 'Gepackt' },
-  Incapacitated: { icon: '🚫', label: 'Kampfunfähig' },
-  Invisible: { icon: '👻', label: 'Unsichtbar' },
-  Paralyzed: { icon: '⚡', label: 'Paralysiert' },
-  Petrified: { icon: '🗿', label: 'Versteinert' },
-  Poisoned: { icon: '☠️', label: 'Vergiftet' },
-  Prone: { icon: '⬇️', label: 'Liegend' },
-  Restrained: { icon: '⛓️', label: 'Festgesetzt' },
-  Stunned: { icon: '💫', label: 'Betäubt' },
-  Unconscious: { icon: '💤', label: 'Bewusstlos' },
-  Laughing: { icon: '😂', label: 'Lachend' },
+  Blinded: { Icon: EyeOff, label: 'Blind' },
+  Charmed: { Icon: Heart, label: 'Bezaubert' },
+  Deafened: { Icon: EarOff, label: 'Taub' },
+  Exhaustion: { Icon: BatteryLow, label: 'Erschöpfung' },
+  Frightened: { Icon: Frown, label: 'Verängstigt' },
+  Grappled: { Icon: Hand, label: 'Gepackt' },
+  Incapacitated: { Icon: Ban, label: 'Kampfunfähig' },
+  Invisible: { Icon: Ghost, label: 'Unsichtbar' },
+  Paralyzed: { Icon: Zap, label: 'Paralysiert' },
+  Petrified: { Icon: Mountain, label: 'Versteinert' },
+  Poisoned: { Icon: FlaskConical, label: 'Vergiftet' },
+  Prone: { Icon: ArrowDownToLine, label: 'Liegend' },
+  Restrained: { Icon: Link, label: 'Festgesetzt' },
+  Stunned: { Icon: Orbit, label: 'Betäubt' },
+  Unconscious: { Icon: Moon, label: 'Bewusstlos' },
+  Laughing: { Icon: Laugh, label: 'Lachend' },
 }
 
 // Status toggles on the card. Concentration and blessing stay with the
 // players — whether an NPC concentrates or is blessed only the DM knows.
 const STATUS_TOGGLES = [
-  { key: 'concentration', className: 'chip-conc', label: '🔮 Konzentration', playerOnly: true },
-  { key: 'hidden', className: 'chip-hidden', label: '👻 Versteckt', title: 'Verstecken umschalten' },
-  { key: 'blessed', className: 'chip-blessed', label: '⭐ Gesegnet', title: 'Gesegnet / Guidance umschalten', playerOnly: true },
-  { key: 'flying', className: 'chip-flying', label: '🪽 Fliegend', title: 'Fliegend umschalten' },
+  { key: 'concentration', Icon: Focus, label: 'Konzentration', playerOnly: true },
+  { key: 'hidden', Icon: VenetianMask, label: 'Versteckt', title: 'Verstecken umschalten' },
+  { key: 'blessed', Icon: Sun, label: 'Gesegnet', title: 'Gesegnet / Guidance umschalten', playerOnly: true },
+  { key: 'flying', Icon: Feather, label: 'Fliegend', title: 'Fliegend umschalten' },
 ]
 
 // One chip row for every card type, so players, allies and monsters can no
@@ -40,40 +45,40 @@ function ConditionChips({ p, displayOnly, onUpdate, onConcClick, onRemoveConditi
   return (
     <div className="card-chips-row">
       {toggles.map(t => displayOnly ? (
-        p[t.key] && <span key={t.key} className={`status-chip ${t.className} chip-active`}>{t.label}</span>
+        p[t.key] && <span key={t.key} className="status-chip chip-active"><t.Icon aria-hidden="true" />{t.label}</span>
       ) : (
         <button
           key={t.key}
-          className={`status-chip ${t.className}${p[t.key] ? ' chip-active' : ''}`}
+          className={`status-chip${p[t.key] ? ' chip-active' : ''}`}
           onClick={t.key === 'concentration' ? onConcClick : () => onUpdate({ [t.key]: !p[t.key] })}
           title={t.key === 'concentration'
-            ? (p.concentration ? 'Konzentration aktiv – Klicken für DC-Check' : 'Konzentration aktivieren')
+            ? (p.concentration ? 'Konzentration aktiv, tippen für DC-Check' : 'Konzentration aktivieren')
             : t.title}
           aria-pressed={!!p[t.key]}
         >
-          {t.label}
+          <t.Icon aria-hidden="true" />{t.label}
         </button>
       ))}
 
       {p.type === 'monster' && p.bloodied && (
         <span className="status-chip chip-bloodied" title="Verwundet">
-          🩸 Verwundet
+          <Droplet aria-hidden="true" />Verwundet
         </span>
       )}
 
       {p.conditions && p.conditions.map(c => {
-        const info = CONDITION_DATA[c.name] || { icon: '●', label: c.name }
+        const info = CONDITION_DATA[c.name] || { Icon: CircleDot, label: c.name }
         return (
           <span key={c.name} className="status-chip chip-condition" title={info.label}>
-            <span>{info.icon}</span>
-            <span>{info.label}{c.name === 'Exhaustion' && c.level ? ` ${c.level} (-${c.level * 2})` : ''}</span>
+            <info.Icon aria-hidden="true" />
+            <span>{info.label}{c.name === 'Exhaustion' && c.level ? ` ${c.level} (−${c.level * 2})` : ''}</span>
             {!displayOnly && (
               <button
                 className="chip-remove-btn"
                 onClick={() => onRemoveCondition(c.name)}
                 title={`${info.label} entfernen`}
                 aria-label={`${info.label} bei ${p.name} entfernen`}
-              >✕</button>
+              ><X aria-hidden="true" /></button>
             )}
           </span>
         )
@@ -81,12 +86,12 @@ function ConditionChips({ p, displayOnly, onUpdate, onConcClick, onRemoveConditi
 
       {!displayOnly && (
         <button
-          className="status-chip chip-add"
+          className="status-chip"
           onClick={onAddCondition}
           title="Zustand hinzufügen"
           aria-label={`Zustand für ${p.name} hinzufügen`}
         >
-          + Zustand 🎭
+          <Plus aria-hidden="true" />Zustand
         </button>
       )}
       {children}
@@ -111,7 +116,6 @@ function DeathSaves({ p, displayOnly, onToggle, onStabilize }) {
                 key={i}
                 className={`ds-circle ds-circle-${g.type}${g.count > i ? ' ds-filled' : ''}`}
                 onClick={!displayOnly ? () => onToggle(g.type, i) : undefined}
-                style={displayOnly ? { cursor: 'default' } : undefined}
                 aria-label={`Rettungswurf ${i + 1} von ${p.name} ${g.verb}`}
                 aria-pressed={g.count > i}
               />
@@ -121,11 +125,10 @@ function DeathSaves({ p, displayOnly, onToggle, onStabilize }) {
       ))}
       {!displayOnly && (
         <button
-          className="monster-btn"
-          style={{ marginLeft: 'auto' }}
+          className="btn"
           title="Wieder stabil"
           onClick={onStabilize}
-        >💚 Stabil</button>
+        ><HeartPulse aria-hidden="true" /> Stabil</button>
       )}
     </div>
   )
@@ -136,11 +139,11 @@ function DeathSaves({ p, displayOnly, onToggle, onStabilize }) {
 function RemoveButton({ name, armed, onClick, long = false }) {
   return (
     <button
-      className={`monster-btn remove-btn${armed ? ' remove-armed' : ''}`}
+      className={`btn ${armed ? 'btn-danger' : long ? 'btn-ghost' : 'btn-icon btn-ghost'}`}
       onClick={onClick}
       title={armed ? 'Nochmal tippen zum Entfernen' : long ? 'Aus der Liste entfernen' : 'Entfernen'}
       aria-label={armed ? `${name} wirklich entfernen` : `${name} entfernen`}
-    >{armed ? (long ? 'Wirklich entfernen?' : 'Wirklich?') : (long ? '✕ Entfernen' : '✕')}</button>
+    >{armed ? (long ? 'Wirklich entfernen?' : 'Wirklich?') : <><X aria-hidden="true" />{long && ' Entfernen'}</>}</button>
   )
 }
 
@@ -336,10 +339,8 @@ export default function ParticipantCard({
     'participant-card',
     p.type === 'player' ? 'card-player' : p.type === 'ally' ? 'card-ally' : 'card-monster',
     isActive && !p.dead ? 'card-active' : '',
-    p.bloodied && !p.dead ? 'card-bloodied' : '',
     p.dying && !p.dead ? 'card-dying' : '',
     p.dead ? 'card-dead' : '',
-    monsterDown && !p.dead ? 'card-monster-down' : '',
     displayOnly ? 'card-display-only' : '',
   ].filter(Boolean).join(' ')
 
@@ -364,11 +365,20 @@ export default function ParticipantCard({
 
   const duplicateButton = !displayOnly && onDuplicate && (
     <button
-      className="monster-btn"
+      className="btn btn-icon btn-ghost"
       onClick={onDuplicate}
       title="Duplizieren"
       aria-label={`${p.name} duplizieren`}
-    >⧉</button>
+    ><Copy aria-hidden="true" /></button>
+  )
+
+  const editButton = (
+    <button
+      className="btn btn-icon btn-ghost"
+      onClick={enterEdit}
+      title="Bearbeiten"
+      aria-label={`${p.name} bearbeiten`}
+    ><Pencil aria-hidden="true" /></button>
   )
 
   return (
@@ -380,7 +390,7 @@ export default function ParticipantCard({
         <div className="card-body card-edit-body">
           <div className="card-edit-row">
             <input
-              className="card-edit-name"
+              className="field card-edit-name"
               value={editName}
               onChange={e => setEditName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditMode(false) }}
@@ -388,11 +398,11 @@ export default function ParticipantCard({
               autoFocus
             />
             <div className="card-edit-num-group">
-              <span className="card-edit-label">Init</span>
+              <span className="field-label">Init</span>
               <input
                 type="number"
                 inputMode="numeric"
-                className="card-edit-num"
+                className="field card-edit-num"
                 value={editInit}
                 onChange={e => setEditInit(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditMode(false) }}
@@ -401,11 +411,11 @@ export default function ParticipantCard({
             </div>
             {p.type === 'monster' && (
               <div className="card-edit-num-group">
-                <span className="card-edit-label">Max HP</span>
+                <span className="field-label">Max HP</span>
                 <input
                   type="number"
                   inputMode="numeric"
-                  className="card-edit-num"
+                  className="field card-edit-num"
                   value={editMaxHp}
                   onChange={e => setEditMaxHp(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditMode(false) }}
@@ -415,11 +425,11 @@ export default function ParticipantCard({
             )}
             {p.type === 'monster' && (
               <div className="card-edit-num-group">
-                <span className="card-edit-label">Schaden</span>
+                <span className="field-label">Schaden</span>
                 <input
                   type="number"
                   inputMode="numeric"
-                  className="card-edit-num"
+                  className="field card-edit-num"
                   value={editDamage}
                   onChange={e => setEditDamage(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditMode(false) }}
@@ -430,7 +440,7 @@ export default function ParticipantCard({
           </div>
           {p.type !== 'player' && (
             <div className="card-edit-color-field">
-              <span className="card-edit-label">Farbring</span>
+              <span className="field-label">Farbring</span>
               <ColorPicker selectedColor={editColor} onChange={setEditColor} />
             </div>
           )}
@@ -439,74 +449,79 @@ export default function ParticipantCard({
               // Keyboard/touch alternative to dragging a card into place.
               <div className="card-move-group">
                 <button
-                  className="monster-btn card-move-btn"
+                  className="btn btn-icon"
                   onClick={() => onMove(-1)}
                   disabled={!canMoveUp}
                   title="Eine Position nach oben"
                   aria-label={`${p.name} eine Position nach oben`}
-                >▲</button>
+                ><ChevronUp aria-hidden="true" /></button>
                 <button
-                  className="monster-btn card-move-btn"
+                  className="btn btn-icon"
                   onClick={() => onMove(1)}
                   disabled={!canMoveDown}
                   title="Eine Position nach unten"
                   aria-label={`${p.name} eine Position nach unten`}
-                >▼</button>
+                ><ChevronDown aria-hidden="true" /></button>
               </div>
             )}
-            <button className="card-edit-confirm" onClick={confirmEdit}>✓ Speichern</button>
-            <button className="card-edit-cancel" onClick={() => setEditMode(false)}>Abbrechen</button>
+            <button className="btn btn-primary" onClick={confirmEdit}><Check aria-hidden="true" /> Speichern</button>
+            <button className="btn btn-ghost" onClick={() => setEditMode(false)}>Abbrechen</button>
           </div>
         </div>
       ) : p.dead ? (
         /* ── GEFALLEN (Spieler / Verbündeter) ── */
-        <div className="card-body card-dead-body">
+        <div className="card-body">
           <div className="card-name-row">
-            <span className="card-dead-skull" aria-hidden="true">☠</span>
-            <span className={`card-name${p.type === 'ally' ? ' ally-name' : ''}`}>{p.name}</span>
-            <span className="card-dead-label">Gefallen</span>
+            <span className="card-name">{p.name}</span>
+            <span className="card-dead-label"><Skull aria-hidden="true" /> Gefallen</span>
+            {!displayOnly && (
+              <div className="card-actions">
+                <button
+                  className="btn revive-btn"
+                  onClick={revive}
+                  title="Wiederbeleben"
+                  aria-label={`${p.name} wiederbeleben`}
+                ><HeartPulse aria-hidden="true" /> Wiederbeleben</button>
+                <RemoveButton name={p.name} armed={confirmRemove} onClick={requestRemove} long />
+                {editButton}
+              </div>
+            )}
           </div>
-          {!displayOnly && (
-            <div className="card-dead-actions">
-              <button
-                className="monster-btn revive-btn"
-                onClick={revive}
-                title="Wiederbeleben"
-                aria-label={`${p.name} wiederbeleben`}
-              >💚 Wiederbeleben</button>
-              <RemoveButton name={p.name} armed={confirmRemove} onClick={requestRemove} long />
-            </div>
-          )}
         </div>
       ) : p.type === 'player' || p.type === 'ally' ? (
         /* ── PLAYER / ALLY LAYOUT ── */
-        <div className={`card-body${p.type === 'ally' ? ' ally-body' : ''}`}>
+        <div className="card-body">
           <div className="card-name-row">
             {colorToken}
-            <span className={`card-name${p.type === 'ally' ? ' ally-name' : ''}`}>{p.name}</span>
+            <span className="card-name">{p.name}</span>
+            {!displayOnly && (
+              <div className="card-actions">
+                {editButton}
+                {duplicateButton}
+                {p.type === 'ally' && (
+                  <>
+                    <button
+                      className="btn btn-icon btn-ghost"
+                      onClick={defeatAlly}
+                      title="Besiegt"
+                      aria-label={`${p.name} als besiegt markieren`}
+                    ><Skull aria-hidden="true" /></button>
+                    <RemoveButton name={p.name} armed={confirmRemove} onClick={requestRemove} />
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           <ConditionChips {...chipProps}>
             {!displayOnly && !p.dying && (
               <button
-                className="status-chip chip-skull"
+                className="status-chip"
                 onClick={startDeathSaves}
                 title="Auf 0 HP / Todeswürfe setzen"
               >
-                ☠ Todeswürfe
+                <Skull aria-hidden="true" />Todeswürfe
               </button>
-            )}
-            {p.type === 'ally' && !displayOnly && (
-              <div className="ally-controls-row">
-                {duplicateButton}
-                <button
-                  className="monster-btn kill-btn"
-                  onClick={defeatAlly}
-                  title="Besiegt"
-                  aria-label={`${p.name} als besiegt markieren`}
-                >☠</button>
-                <RemoveButton name={p.name} armed={confirmRemove} onClick={requestRemove} />
-              </div>
             )}
           </ConditionChips>
 
@@ -516,66 +531,70 @@ export default function ParticipantCard({
         </div>
       ) : (
         /* ── MONSTER LAYOUT ── */
-        <div className="card-body monster-body">
+        <div className="card-body">
           <div className="card-name-row">
             {colorToken}
-            <span className="card-name monster-name">{p.name}</span>
-          </div>
-
-          <ConditionChips {...chipProps} />
-
-          <div className="monster-controls-row">
-            <div className="damage-group">
-              <span className="damage-label">Schaden</span>
-              <span className="damage-value">{p.damage || 0}</span>
-              {p.maxHp > 0 && <span className="damage-max">/ {p.maxHp}</span>}
+            <span className="card-name">{p.name}</span>
+            <div className="monster-controls-row">
+              <div className="damage-group">
+                <span className="damage-label">Schaden</span>
+                <span className="damage-value">{p.damage || 0}</span>
+                {p.maxHp > 0 && <span className="damage-max">/ {p.maxHp}</span>}
+              </div>
+              {!displayOnly && (
+                <>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    className="field damage-input"
+                    value={damageInput}
+                    onChange={e => setDamageInput(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') applyDamage() }}
+                    placeholder="Dmg"
+                    min="1"
+                  />
+                  <button className="btn btn-icon dmg-btn" title="Schaden hinzufügen" onClick={() => applyDamage(1)} aria-label={`Schaden bei ${p.name} hinzufügen`}><Plus aria-hidden="true" /></button>
+                  <button
+                    className="btn btn-icon dmg-btn dmg-btn-minus"
+                    onClick={() => applyDamage(-1)}
+                    title="Schaden zurücknehmen / heilen"
+                    aria-label={`Schaden bei ${p.name} zurücknehmen`}
+                  ><Minus aria-hidden="true" /></button>
+                  <button
+                    className={`btn btn-icon${p.bloodied ? ' btn-danger' : ''}`}
+                    onClick={() => onUpdate({ bloodied: !p.bloodied })}
+                    title="Verwundet umschalten"
+                    aria-label={`${p.name} verwundet`}
+                    aria-pressed={!!p.bloodied}
+                  ><Droplet aria-hidden="true" /></button>
+                </>
+              )}
             </div>
-            {monsterDown && (
-              <span className="monster-down-hint" title="Schaden erreicht die maximalen HP">
-                besiegt?
-              </span>
-            )}
             {!displayOnly && (
-              <>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  className="damage-input"
-                  value={damageInput}
-                  onChange={e => setDamageInput(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') applyDamage() }}
-                  placeholder="Dmg"
-                  min="1"
-                />
-                <button className="dmg-btn" onClick={() => applyDamage(1)} aria-label={`Schaden bei ${p.name} hinzufügen`}>+Dmg</button>
-                <button
-                  className="dmg-btn dmg-btn-minus"
-                  onClick={() => applyDamage(-1)}
-                  title="Schaden zurücknehmen / heilen"
-                  aria-label={`Schaden bei ${p.name} zurücknehmen`}
-                >-Dmg</button>
-                <button
-                  className={`monster-btn ${p.bloodied ? 'bloodied-active' : ''}`}
-                  onClick={() => onUpdate({ bloodied: !p.bloodied })}
-                  title="Verwundet umschalten"
-                  aria-label={`${p.name} verwundet`}
-                  aria-pressed={!!p.bloodied}
-                >🩸</button>
-                <div className="monster-sep" />
+              <div className="card-actions">
+                {editButton}
                 {duplicateButton}
                 <button
-                  className={`monster-btn kill-btn${armed === 'kill' ? ' remove-armed' : monsterDown ? ' kill-btn-suggested' : ''}`}
+                  className={`btn ${armed === 'kill' ? 'btn-danger' : monsterDown ? 'btn-icon btn-danger' : 'btn-icon btn-ghost'}`}
                   onClick={requestKill}
                   disabled={armed === 'kill' && saveKillHp && !validKillHp}
                   aria-expanded={armed === 'kill'}
                   aria-controls={armed === 'kill' ? killPromptId : undefined}
                   title={armed === 'kill' ? 'Nochmal tippen: besiegt' : 'Besiegt'}
                   aria-label={armed === 'kill' ? `${p.name} wirklich als besiegt markieren` : `${p.name} als besiegt markieren`}
-                >{armed === 'kill' ? 'Besiegt?' : '☠'}</button>
+                >{armed === 'kill' ? 'Besiegt?' : <Skull aria-hidden="true" />}</button>
                 <RemoveButton name={p.name} armed={confirmRemove} onClick={requestRemove} />
-              </>
+              </div>
             )}
           </div>
+
+          <ConditionChips {...chipProps}>
+            {monsterDown && (
+              <span className="monster-down-hint" title="Schaden erreicht die maximalen HP">
+                Besiegt?
+              </span>
+            )}
+          </ConditionChips>
           {!displayOnly && armed === 'kill' && (
             <div className="kill-hp-prompt" id={killPromptId}>
               <label className="kill-hp-choice">
@@ -591,7 +610,7 @@ export default function ParticipantCard({
                     inputMode="numeric"
                     min="1"
                     step="1"
-                    className="damage-input"
+                    className="field damage-input"
                     value={killHpInput}
                     onChange={e => setKillHpInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') requestKill() }}
@@ -599,19 +618,10 @@ export default function ParticipantCard({
                   />
                 </label>
               )}
-              <button type="button" className="monster-btn" onClick={() => setArmed(null)}>Abbrechen</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setArmed(null)}>Abbrechen</button>
             </div>
           )}
         </div>
-      )}
-
-      {!displayOnly && !editMode && (
-        <button
-          className="card-edit-btn"
-          onClick={enterEdit}
-          title="Bearbeiten"
-          aria-label={`${p.name} bearbeiten`}
-        >✏️</button>
       )}
 
       {!displayOnly && showConditions && (
@@ -627,16 +637,15 @@ export default function ParticipantCard({
         <Modal
           onClose={closeConcModal}
           labelledBy={concTitleId}
-          overlayClassName="conc-modal-overlay"
-          className="conc-modal-box"
+          className="modal-box"
         >
-            <div id={concTitleId} className="conc-modal-title">🔮 Konzentration – {p.name}</div>
-            <div className="conc-modal-text">Schaden erhalten? DC berechnen:</div>
+            <div id={concTitleId} className="modal-title">Konzentration von {p.name}</div>
+            <div className="modal-text">Schaden eingeben, um den DC zu berechnen</div>
             <div className="conc-modal-input-row">
               <input
                 type="number"
                 inputMode="numeric"
-                className="conc-dmg-input"
+                className="field"
                 value={concDmgInput}
                 onChange={e => setConcDmgInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') computeConcDC() }}
@@ -644,11 +653,11 @@ export default function ParticipantCard({
                 min="1"
                 autoFocus
               />
-              <button className="conc-check-btn" onClick={computeConcDC}>DC berechnen</button>
+              <button className="btn" onClick={computeConcDC}>DC berechnen</button>
             </div>
-            <div className="conc-modal-actions">
-              <button className="conc-lose-btn" onClick={loseConcentration}>Konzentration verloren</button>
-              <button className="conc-cancel-btn" onClick={closeConcModal}>Abbrechen</button>
+            <div className="modal-actions">
+              <button className="btn btn-danger" onClick={loseConcentration}>Konzentration verloren</button>
+              <button className="btn btn-ghost" onClick={closeConcModal}>Abbrechen</button>
             </div>
         </Modal>
       )}

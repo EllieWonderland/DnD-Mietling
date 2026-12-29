@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import useBackNavigation from '../hooks/useBackNavigation.js'
 import defeatOutro from '../defeat_outro.mp3'
-import './DefeatOverlay.css'
+import mietlingLogo from '../assets/images/mietling.webp'
+import './VictoryOverlay.css'
 
 export default function DefeatOverlay({ onEnd, onContinue, muted = false, displayOnly = false }) {
   useBackNavigation(onContinue, !displayOnly)
@@ -14,19 +15,17 @@ export default function DefeatOverlay({ onEnd, onContinue, muted = false, displa
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
 
-    const particles = Array.from({ length: 150 }, () => createParticle(canvas))
+    let particles = Array.from({ length: 150 }, () => createParticle(canvas))
     let animId
 
     function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      particles.forEach((p, i) => {
+      particles.forEach(p => {
         p.y += p.vy
         p.x += p.vx
         p.vy -= 0.04
         p.life -= p.decay
         p.size *= 0.998
-
-        if (p.life <= 0 || p.size < 0.5) particles[i] = createParticle(canvas)
 
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -37,10 +36,11 @@ export default function DefeatOverlay({ onEnd, onContinue, muted = false, displa
         ctx.fill()
         ctx.restore()
       })
-      animId = requestAnimationFrame(animate)
+      particles = particles.filter(p => p.life > 0 && p.size >= 0.5)
+      if (particles.length > 0) animId = requestAnimationFrame(animate)
     }
 
-    animate()
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) animate()
 
     let audio = null
     if (!muted) {
@@ -56,15 +56,16 @@ export default function DefeatOverlay({ onEnd, onContinue, muted = false, displa
 
   // No backdrop handler — see VictoryOverlay: ending the combat drops the autosave.
   return (
-    <div className="defeat-overlay">
-      <canvas ref={canvasRef} className="defeat-canvas" />
-      <div className="defeat-content">
-        <div className="defeat-text">NIEDERLAGE</div>
-        <div className="defeat-sub">Die Gruppe ist gefallen...</div>
+    <div className="result-overlay result-defeat">
+      <canvas ref={canvasRef} className="result-canvas" />
+      <div className="stage result-content">
+        <img src={mietlingLogo} alt="" className="stage-logo" />
+        <div className="result-title">Niederlage</div>
+        <div className="result-sub">Die Gruppe ist gefallen</div>
         {!displayOnly && (
           <div className="overlay-actions">
-            <button className="defeat-btn" onClick={onEnd}>Kampf beenden</button>
-            <button className="overlay-btn-ghost" onClick={onContinue}>Doch weiterkämpfen</button>
+            <button className="btn btn-primary" onClick={onEnd}>Kampf beenden</button>
+            <button className="btn" onClick={onContinue}>Doch weiterkämpfen</button>
           </div>
         )}
       </div>
@@ -73,7 +74,7 @@ export default function DefeatOverlay({ onEnd, onContinue, muted = false, displa
 }
 
 function createParticle(canvas) {
-  const colors = ['#8b0000', '#b22222', '#cc2200', '#3a0a0a', '#660000', '#ff2200']
+  const colors = ['#a3342b', '#6e4526', '#47626d', '#f0857a']
   return {
     x: Math.random() * canvas.width,
     y: canvas.height + 10,

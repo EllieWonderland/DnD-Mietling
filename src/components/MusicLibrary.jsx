@@ -30,9 +30,9 @@ export default function MusicLibrary({ playingMusicKey, onPlayMusic, variant = '
   return (
     <div className={`music-lib${variant === 'compact' ? ' music-lib-compact' : ''}`}>
       <label className="ml-select">
-        <span className="ml-select-label">Kategorie</span>
-        <select value={catName} onChange={handleCat}>
-          <option value="">– wählen –</option>
+        <span className="field-label">Kategorie</span>
+        <select className="field" value={catName} onChange={handleCat}>
+          <option value="">Wählen</option>
           {groups.map(c => (
             <option key={c.name} value={c.name}>{c.name}</option>
           ))}
@@ -41,9 +41,9 @@ export default function MusicLibrary({ playingMusicKey, onPlayMusic, variant = '
 
       {cat && hasNamedSubs && (
         <label className="ml-select">
-          <span className="ml-select-label">Unterkategorie</span>
-          <select value={subName} onChange={e => setSubName(e.target.value)}>
-            <option value="">– wählen –</option>
+          <span className="field-label">Unterkategorie</span>
+          <select className="field" value={subName} onChange={e => setSubName(e.target.value)}>
+            <option value="">Wählen</option>
             {cat.subs.map(s => (
               <option key={s.name} value={s.name}>{s.name}</option>
             ))}
@@ -53,9 +53,9 @@ export default function MusicLibrary({ playingMusicKey, onPlayMusic, variant = '
 
       {sub && (
         <label className="ml-select">
-          <span className="ml-select-label">Titel</span>
-          <select value={selectedTitle} onChange={handleTitle}>
-            <option value="">– wählen –</option>
+          <span className="field-label">Titel</span>
+          <select className="field" value={selectedTitle} onChange={handleTitle}>
+            <option value="">Wählen</option>
             {tracks.map(t => (
               <option key={t.key} value={t.key}>{t.label}</option>
             ))}

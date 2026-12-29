@@ -602,12 +602,12 @@ export default function App() {
     // for the link from the setup screen instead.
     if (!ROOM) {
       return (
-        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '24px', padding: 'clamp(20px, 4vh, 48px)', boxSizing: 'border-box', textAlign: 'center' }}>
-          <img src={mietlingLogo} alt="DnD Mietling" style={{ maxWidth: '320px', width: '60vw', objectFit: 'contain' }} />
-          <div style={{ color: 'var(--gold)', fontFamily: 'var(--font-title)', fontSize: '1.3rem', letterSpacing: '0.08em' }}>
+        <div className="stage">
+          <img src={mietlingLogo} alt="DnD Mietling" className="stage-logo" />
+          <div className="stage-title">
             Kein Raum in der Adresse
           </div>
-          <div style={{ color: 'var(--text-dim)', maxWidth: '32em', lineHeight: 1.7 }}>
+          <div className="stage-text">
             Diese Anzeige braucht die Verbindungs-Adresse aus dem Setup-Bildschirm
             („TV verbinden"). Sie enthält den Raum-Code dieser Session.
           </div>
@@ -617,21 +617,12 @@ export default function App() {
 
     if (!audioUnlocked) {
       return (
-        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '32px', padding: 'clamp(20px, 4vh, 48px)', boxSizing: 'border-box' }}>
-          <img src={mietlingLogo} alt="DnD Mietling" style={{ maxWidth: '320px', width: '60vw', objectFit: 'contain' }} />
-          <button
-            onClick={activateAudio}
-            style={{
-              padding: '20px 48px', fontSize: '1.4rem', fontWeight: 700, letterSpacing: '0.08em',
-              background: 'linear-gradient(180deg, #2f2418, #1f1812)',
-              color: 'var(--gold)', border: '2px solid var(--border-gold)',
-              borderRadius: '8px', cursor: 'pointer',
-              boxShadow: '0 0 32px rgba(201,162,39,0.3)',
-            }}
-          >
+        <div className="stage">
+          <img src={mietlingLogo} alt="DnD Mietling" className="stage-logo" />
+          <button className="btn btn-primary" onClick={activateAudio}>
             Ton aktivieren
           </button>
-          <div style={{ color: 'var(--text-dim)', fontSize: '0.85rem', letterSpacing: '0.05em' }}>
+          <div className="stage-text">
             {displayState ? 'Bereit' : 'Verbindung wird hergestellt …'}
           </div>
         </div>
@@ -640,9 +631,9 @@ export default function App() {
 
     if (!displayState) {
       return (
-        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '20px', padding: 'clamp(20px, 4vh, 48px)', boxSizing: 'border-box' }}>
-          <img src={mietlingLogo} alt="DnD Mietling" style={{ maxWidth: '320px', width: '60vw', objectFit: 'contain' }} />
-          <div style={{ color: 'var(--text-dim)', fontSize: '0.9rem', letterSpacing: '0.05em' }}>Verbindung wird hergestellt …</div>
+        <div className="stage">
+          <img src={mietlingLogo} alt="DnD Mietling" className="stage-logo" />
+          <div className="stage-text">Verbindung wird hergestellt …</div>
         </div>
       )
     }
@@ -657,14 +648,14 @@ export default function App() {
         {(effectError || ['blocked', 'error', 'interrupted', 'loading'].includes(musicStatus)) && (
           <div className="tv-audio-recovery" role="status" aria-live="polite">
             <span>{musicStatus === 'loading' && !effectError ? 'Musik wird geladen …' : 'Ton wurde unterbrochen oder konnte nicht gestartet werden.'}</span>
-            <button type="button" onClick={activateAudio}>Ton erneut aktivieren</button>
+            <button type="button" className="btn btn-primary" onClick={activateAudio}>Ton erneut aktivieren</button>
           </div>
         )}
         {/* The combat screen always takes precedence. Starting or resuming a
             combat clears the scene for good — it does not come back when the
             combat ends (see startCombat/resumeCombat). */}
         {displayStale && (
-          <div className="tv-stale">Keine Daten vom Tablet — Anzeige ist möglicherweise veraltet</div>
+          <div className="tv-stale">Keine Daten vom Tablet, die Anzeige ist möglicherweise veraltet</div>
         )}
         <ErrorBoundary label="TV-Anzeige">
         {dp === 'combat' ? (
@@ -685,8 +676,8 @@ export default function App() {
         ) : dScene ? (
           <AmbienceScene scene={dScene} fit={dSceneFit} />
         ) : (
-          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <img src={mietlingLogo} alt="DnD Mietling" style={{ maxWidth: '400px', width: '60vw', objectFit: 'contain' }} />
+          <div className="stage">
+            <img src={mietlingLogo} alt="DnD Mietling" className="stage-logo" />
           </div>
         )}
         </ErrorBoundary>
@@ -699,19 +690,7 @@ export default function App() {
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <ScreenKeepAlive enabled={true} />
       {!isStandalone && installPrompt && (
-        <button
-          onClick={handleInstall}
-          style={{
-            position: 'fixed', zIndex: 2000,
-            bottom: 'max(16px, env(safe-area-inset-bottom))',
-            left: 'max(16px, env(safe-area-inset-left))',
-            padding: '12px 16px', borderRadius: '999px',
-            border: '1px solid var(--border-gold)',
-            background: 'linear-gradient(180deg, #2f2418, #1f1812)',
-            color: 'var(--text-main)', fontWeight: 700,
-            boxShadow: '0 0 24px rgba(201, 162, 39, 0.25)',
-          }}
-        >
+        <button className="btn install-btn" onClick={handleInstall}>
           App installieren
         </button>
       )}

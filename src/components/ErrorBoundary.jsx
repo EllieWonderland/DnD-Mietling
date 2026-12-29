@@ -22,18 +22,18 @@ export default class ErrorBoundary extends Component {
 
     return (
       <div className="eb-screen">
-        <div className="eb-box">
-          <div className="eb-title">Etwas ist schiefgelaufen</div>
-          <div className="eb-text">
+        <div className="modal-box">
+          <div className="modal-title">Etwas ist schiefgelaufen</div>
+          <div className="modal-text">
             {this.props.label
               ? `Fehler im Bereich „${this.props.label}".`
               : 'Die Anzeige konnte nicht dargestellt werden.'}
             {' '}Der gespeicherte Kampf bleibt erhalten.
           </div>
           <pre className="eb-detail">{String(this.state.error?.message || this.state.error)}</pre>
-          <div className="eb-actions">
-            <button className="eb-btn" onClick={() => window.location.reload()}>Neu laden</button>
-            <button className="eb-btn eb-btn-ghost" onClick={() => this.setState({ error: null })}>
+          <div className="modal-actions">
+            <button className="btn btn-primary" onClick={() => window.location.reload()}>Neu laden</button>
+            <button className="btn btn-ghost" onClick={() => this.setState({ error: null })}>
               Nochmal versuchen
             </button>
           </div>

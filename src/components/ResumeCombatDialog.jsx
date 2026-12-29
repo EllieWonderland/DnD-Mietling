@@ -1,6 +1,5 @@
 import { useState, useId } from 'react'
 import Modal from './Modal.jsx'
-import './ResumeCombatDialog.css'
 
 // Discarding an interrupted combat cannot be undone, so "Verwerfen" only opens
 // the question — the second press is the one that throws the autosave away.
@@ -15,34 +14,33 @@ export default function ResumeCombatDialog({ savedCombat, onResume, onDiscard, o
     <Modal
       onClose={() => confirming ? setConfirming(false) : onClose()}
       labelledBy={titleId}
-      overlayClassName="resume-overlay"
-      className="resume-box"
+      className="modal-box"
       closeOnBackdrop={false}
     >
-      <div id={titleId} className="resume-title">
+      <div id={titleId} className="modal-title">
         {confirming ? 'Wirklich verwerfen?' : 'Unterbrochener Kampf'}
       </div>
-      <div className="resume-text">
+      <div className="modal-text">
         {confirming
           ? `Runde ${round} mit ${count} Teilnehmern geht verloren. Das lässt sich nicht rückgängig machen.`
-          : `Runde ${round} — ${count} Teilnehmer`}
+          : `Runde ${round} mit ${count} Teilnehmern`}
       </div>
-      <div className="resume-actions">
+      <div className="modal-actions">
         {confirming ? (
           <>
-            <button className="resume-btn resume-btn-danger" onClick={onDiscard}>
+            <button className="btn btn-danger" onClick={onDiscard}>
               Endgültig verwerfen
             </button>
-            <button className="resume-btn resume-btn-ghost" onClick={() => setConfirming(false)}>
+            <button className="btn btn-ghost" onClick={() => setConfirming(false)}>
               Abbrechen
             </button>
           </>
         ) : (
           <>
-            <button className="resume-btn resume-btn-primary" onClick={onResume}>
+            <button className="btn btn-primary" onClick={onResume}>
               Fortsetzen
             </button>
-            <button className="resume-btn resume-btn-ghost" onClick={() => setConfirming(true)}>
+            <button className="btn btn-ghost" onClick={() => setConfirming(true)}>
               Verwerfen
             </button>
           </>

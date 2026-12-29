@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useId } from 'react'
+import {
+  ArrowLeft, ChevronLeft, ChevronRight, Feather, Focus, HeartPulse, Music, Plus, RotateCcw, Skull, VenetianMask, Volume2,
+} from 'lucide-react'
 import ParticipantCard from './ParticipantCard.jsx'
 import Modal from './Modal.jsx'
 import ConnectionBadge from './ConnectionBadge.jsx'
@@ -13,6 +16,7 @@ import MusicLibrary from './MusicLibrary.jsx'
 import { getMonsterColor } from '../utils/monsterColors.js'
 import { rememberDefeatedMonsters, findRememberedMonsterHp } from '../utils/monsterHpMemory.js'
 import useBackNavigation from '../hooks/useBackNavigation.js'
+import './Soundboard.css'
 import './InitiativeTracker.css'
 
 let monsterIdCounter = Date.now()
@@ -84,17 +88,18 @@ function stepTurn(order, from, dir, round) {
 // ── TV fit ──────────────────────────────────────────────────────────────────
 // The TV has no input, so every row has to be on screen at all times — there
 // is no scrolling and no separate turn-order strip. The list is split into as
-// many columns as keep the rows largest and the rows are zoomed down until
-// everything fits. `zoom` rather than a transform, because it shrinks the
+// many columns as keep the rows largest and the rows are zoomed until they
+// just fit. `zoom` rather than a transform, because it shrinks the
 // layout itself — scrollHeight then tells whether it fits.
 const TV_MAX_COLUMNS = 4
+// With few participants the rows grow to fill the screen.
+const TV_MAX_ZOOM = 2
 // Rows this large are comfortable; no further column is opened for more.
 const TV_COMFORT_ZOOM = 0.8
 // A further column has to make the rows at least this much larger to be worth
 // the narrower cards.
 const TV_COLUMN_GAIN = 1.1
-// Only a safety net against an endless loop. Below the comfortable size the
-// fit never stops at a floor: a small row beats a row that is not there.
+// Lower end of the search: a small row beats a row that is not there.
 const TV_MIN_ZOOM = 0.15
 
 function fitsIn(el) {
@@ -105,17 +110,21 @@ function setRowZoom(el, zoom) {
   for (const row of el.children) row.style.zoom = zoom === 1 ? '' : String(zoom)
 }
 
-// Largest zoom at which the rows fit; left applied.
-function shrinkToFit(el) {
-  let zoom = 1
-  setRowZoom(el, zoom)
-  for (let i = 0; i < 10 && !fitsIn(el) && zoom > TV_MIN_ZOOM; i++) {
-    // Padding and gaps do not zoom, so one step undershoots a little and the
-    // next pass takes the rest.
-    zoom = Math.max(TV_MIN_ZOOM, zoom * (el.clientHeight / el.scrollHeight) * 0.99)
-    setRowZoom(el, zoom)
+// Largest zoom at which the rows fit; left applied. Bisected, because chips
+// wrap differently at every size and the height is not proportional to it.
+function zoomToFit(el) {
+  setRowZoom(el, TV_MAX_ZOOM)
+  if (fitsIn(el)) return TV_MAX_ZOOM
+  let low = TV_MIN_ZOOM
+  let high = TV_MAX_ZOOM
+  for (let i = 0; i < 8; i++) {
+    const mid = (low + high) / 2
+    setRowZoom(el, mid)
+    if (fitsIn(el)) low = mid
+    else high = mid
   }
-  return zoom
+  setRowZoom(el, low)
+  return low
 }
 
 function setColumns(el, cols) {
@@ -136,12 +145,12 @@ function fitTvList(el) {
   let best = { cols: 1, zoom: 0 }
   for (let cols = 1; cols <= maxCols; cols++) {
     setColumns(el, cols)
-    const zoom = shrinkToFit(el)
+    const zoom = zoomToFit(el)
     if (cols === 1 || zoom > best.zoom * TV_COLUMN_GAIN) best = { cols, zoom }
     if (best.zoom >= TV_COMFORT_ZOOM) break
   }
   setColumns(el, best.cols)
-  shrinkToFit(el)
+  zoomToFit(el)
 }
 
 export default function InitiativeTracker({
@@ -595,16 +604,18 @@ export default function InitiativeTracker({
           ? <div />
           : (
             <div className="tracker-header-left">
-              <button className="end-btn" onClick={() => setConfirmEnd(true)}>← Beenden</button>
+              <button className="btn btn-ghost" onClick={() => setConfirmEnd(true)}><ArrowLeft aria-hidden="true" /> Beenden</button>
               {connectionStatus && (
                 <ConnectionBadge status={connectionStatus} since={connectionSince} />
               )}
               {onPlayMusic && (
                 <button
-                  className={`sb-toggle-btn${showSoundboard ? ' sb-toggle-active' : ''}`}
+                  className={`btn btn-icon${showSoundboard ? ' sb-tab-active' : ''}`}
                   onClick={() => setShowSoundboard(s => !s)}
                   title="Soundboard"
-                >🎵</button>
+                  aria-label="Soundboard"
+                  aria-expanded={showSoundboard}
+                ><Music aria-hidden="true" /></button>
               )}
             </div>
           )
@@ -617,8 +628,8 @@ export default function InitiativeTracker({
           ? <div />
           : (
             <div className="tracker-header-actions">
-              <button className="add-ally-btn" onClick={() => setShowAddAlly(true)}>+ Verbündeter</button>
-              <button className="add-monster-btn" onClick={() => setShowAddMonster(true)}>+ Monster</button>
+              <button className="btn add-ally-btn" onClick={() => setShowAddAlly(true)}><Plus aria-hidden="true" /> Verbündeter</button>
+              <button className="btn add-monster-btn" onClick={() => setShowAddMonster(true)}><Plus aria-hidden="true" /> Monster</button>
             </div>
           )
         }
@@ -628,25 +639,25 @@ export default function InitiativeTracker({
         const toggleTab = tab => setCTab(t => (t === tab ? null : tab))
         return (
         <div className="combat-sb-panel">
-          <div className="combat-sb-volume-row">
-            <span className="combat-sb-vol-icon">🔊</span>
+          <div className="sb-volume">
+            <Volume2 aria-hidden="true" />
             <input
               type="range" min="0" max="1" step="0.01"
               value={volume ?? 0.72}
               onChange={e => onVolumeChange(parseFloat(e.target.value))}
-              className="combat-sb-slider"
+              aria-label="Lautstärke"
             />
           </div>
 
-          <div className="combat-sb-tabs">
+          <div className="sb-tabs">
             <button
-              className={`combat-sb-tab${cTab === 'music' ? ' active' : ''}`}
+              className={`btn${cTab === 'music' ? ' sb-tab-active' : ''}`}
               onClick={() => toggleTab('music')}
             >
-              Musik{playingMusicKey && <span className="combat-sb-tab-live">●</span>}
+              Musik{playingMusicKey && <span className="sb-live-dot" title="läuft" />}
             </button>
             <button
-              className={`combat-sb-tab${cTab === 'effects' ? ' active' : ''}`}
+              className={`btn${cTab === 'effects' ? ' sb-tab-active' : ''}`}
               onClick={() => toggleTab('effects')}
             >
               Soundeffekte
@@ -671,18 +682,18 @@ export default function InitiativeTracker({
           {cTab === 'effects' && (
             <div className="combat-sb-tabpanel">
               {getEffectGroups().map(group => (
-                <div key={group.name} className="combat-sb-effect-group">
-                  <span className="combat-sb-group-label">{group.name}</span>
-                  <div className="combat-sb-grid">
+                <div key={group.name} className="sb-section">
+                  <span className="sb-section-label">{group.name}</span>
+                  <div className="sb-grid">
                     {group.tracks.map(track => (
                       <button
                         key={track.key}
-                        className="combat-sb-btn"
+                        className="sb-tile"
                         onClick={() => onPlayEffect(track)}
                         title={track.label}
                       >
-                        <span className="combat-sb-icon"><track.Icon /></span>
-                        <span className="combat-sb-btn-label">{track.label}</span>
+                        <track.Icon />
+                        <span className="sb-tile-label">{track.label}</span>
                       </button>
                     ))}
                   </div>
@@ -757,7 +768,7 @@ export default function InitiativeTracker({
                   {...(revivable && {
                     type: 'button',
                     onClick: () => requestRevive(p.id),
-                    title: reviveArmed ? 'Nochmal tippen zum Wiederbeleben' : 'Besiegt — antippen zum Wiederbeleben',
+                    title: reviveArmed ? 'Nochmal tippen zum Wiederbeleben' : 'Besiegt, antippen zum Wiederbeleben',
                     'aria-label': reviveArmed ? `${p.name} wirklich wiederbeleben` : `${p.name} wiederbeleben`,
                   })}
                 >
@@ -772,13 +783,13 @@ export default function InitiativeTracker({
                     />
                   )}
                   <span className="compact-name">{p.name}</span>
-                  {!isDead && p.concentration && <span className="compact-status" title="Konzentration">🔮</span>}
-                  {!isDead && p.hidden && <span className="compact-status" title="Versteckt">👻</span>}
-                  {!isDead && p.flying && <span className="compact-status" title="Fliegend">🪽</span>}
-                  {p.dying && <span className="compact-dying">♥</span>}
+                  {!isDead && p.concentration && <Focus role="img" aria-label="Konzentration" />}
+                  {!isDead && p.hidden && <VenetianMask role="img" aria-label="Versteckt" />}
+                  {!isDead && p.flying && <Feather role="img" aria-label="Fliegend" />}
+                  {p.dying && <HeartPulse className="compact-dying" role="img" aria-label="Todeswürfe" />}
                   {reviveArmed
-                    ? <span className="compact-revive">↺ Wiederbeleben?</span>
-                    : isDead && <span className="compact-skull">☠</span>}
+                    ? <span className="compact-revive"><RotateCcw aria-hidden="true" /> Wiederbeleben?</span>
+                    : isDead && <Skull role="img" aria-label="Besiegt" />}
                 </Row>
               )
             })}
@@ -789,14 +800,14 @@ export default function InitiativeTracker({
       {!displayOnly && (
         <footer className="tracker-footer">
           <button
-            className="prev-turn-btn"
+            className="btn"
             onClick={handlePrevTurn}
             disabled={!prevStep}
           >
-            ◀ Zurück
+            <ChevronLeft aria-hidden="true" /> Zurück
           </button>
-          <button className="next-turn-btn" onClick={handleNextTurn}>
-            Nächster Zug ▶
+          <button className="btn btn-primary next-turn-btn" onClick={handleNextTurn}>
+            Nächster Zug <ChevronRight aria-hidden="true" />
           </button>
         </footer>
       )}
@@ -840,15 +851,14 @@ export default function InitiativeTracker({
         <Modal
           onClose={() => setConcentrationAlert(null)}
           labelledBy={concAlertTitleId}
-          overlayClassName="concentration-overlay"
-          className="concentration-box"
+          className="modal-box"
         >
-            <div id={concAlertTitleId} className="concentration-title">Konzentrationswurf!</div>
+            <div id={concAlertTitleId} className="modal-title">Konzentrationswurf</div>
             <div className="concentration-dc">DC {concentrationAlert.dc}</div>
-            <div className="concentration-info">
+            <div className="modal-text">
               {concentrationAlert.name} hat {concentrationAlert.damage} Schaden erhalten
             </div>
-            <button className="concentration-close" onClick={() => setConcentrationAlert(null)}>OK</button>
+            <button className="btn btn-primary" onClick={() => setConcentrationAlert(null)}>OK</button>
         </Modal>
       )}
 

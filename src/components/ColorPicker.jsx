@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { MONSTER_COLORS } from '../utils/monsterColors.js'
 import './ColorPicker.css'
 
@@ -18,6 +19,7 @@ export default function ColorPicker({ selectedColor, onChange, allowNone = true 
               }}
               title={color.label}
               aria-label={color.label}
+              aria-pressed={isSelected}
               onClick={() => {
                 // If clicked again, deselect if allowNone
                 if (isSelected && allowNone) {
@@ -28,12 +30,7 @@ export default function ColorPicker({ selectedColor, onChange, allowNone = true 
               }}
             >
               {isSelected && (
-                <span
-                  className="color-ball-check"
-                  style={{ color: color.textDark ? '#1a1a1a' : '#ffffff' }}
-                >
-                  ✓
-                </span>
+                <Check aria-hidden="true" style={{ color: color.textDark ? '#1a1a1a' : '#ffffff' }} />
               )}
             </button>
           )
@@ -42,7 +39,7 @@ export default function ColorPicker({ selectedColor, onChange, allowNone = true 
       {allowNone && selectedColor && (
         <button
           type="button"
-          className="color-picker-clear-btn"
+          className="btn btn-ghost"
           onClick={() => onChange(null)}
           title="Farbring entfernen"
         >
