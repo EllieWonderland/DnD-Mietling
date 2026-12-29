@@ -7,58 +7,13 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import ResumeCombatDialog from './components/ResumeCombatDialog.jsx'
 import ConnectionBadge from './components/ConnectionBadge.jsx'
 import { readJSON, writeJSON, storageRemove } from './utils/safeStorage.js'
+import { loadPlayerGroup, savePlayerGroup } from './utils/playerGroup.js'
 import { getRoomId } from './utils/session.js'
 import { createThrottledSender } from './utils/throttledSender.js'
 import { createEffectPlayer } from './utils/effectPlayer.js'
 import { createMusicPlayer } from './utils/musicPlayer.js'
 import { MUSIC_TRACKS, EFFECT_TRACKS, VIDEO_SCENES } from './components/soundboardData.jsx'
 import mietlingLogo from './assets/images/mietling.webp'
-
-// Players have no HP in this app: the DM tracks damage at the table, the
-// tracker only shows death saves and who has fallen. Monsters and allies do
-// carry HP — see InitiativeTracker.
-const PLAYER_DEFAULTS = [
-  { id: 'athania',    name: 'Athania' },
-  { id: 'delat',      name: 'Delat' },
-  { id: 'tharion',    name: 'Tharion' },
-  { id: 'vhahlhohkh', name: 'Vahlok' },
-  { id: 'flagur',     name: 'Flagur' },
-  // Keep the original id so saved profiles and combats still match.
-  { id: 'spieler6',   name: 'ynos' },
-]
-
-// Default names that turned out to be misspelled. The id stays (a saved
-// combat refers to it), but a stored profile still carrying the old default
-// was never a deliberate rename and must not keep the typo alive. The same
-// goes for the placeholder: saving any profile writes all of them, and the
-// placeholder must not outlive the real name once it lands in the defaults.
-const RETIRED_DEFAULT_NAMES = new Set(['Vhahlhohkh', 'Neuer Spieler'])
-
-// Stored profiles used to replace the defaults wholesale, so a character
-// added in code never showed up for anyone who had already used the app —
-// and a character removed from the code stayed forever. The defaults decide
-// who exists; a stored entry only overrides name and max HP, and only with
-// values that survive validation.
-function loadPlayerProfiles() {
-  const saved = readJSON('dnd-player-profiles', null)
-  const byId = new Map()
-  if (Array.isArray(saved)) {
-    for (const entry of saved) {
-      if (entry && typeof entry === 'object' && typeof entry.id === 'string') {
-        byId.set(entry.id, entry)
-      }
-    }
-  }
-  return PLAYER_DEFAULTS.map(def => {
-    const stored = byId.get(def.id)
-    if (!stored) return { ...def }
-    const storedName = typeof stored.name === 'string' ? stored.name.trim() : ''
-    const name = storedName && !RETIRED_DEFAULT_NAMES.has(storedName)
-      ? storedName
-      : def.name
-    return { ...def, name }
-  })
-}
 
 // Left over from the days when players had HP. Nothing writes it any more,
 // so it is dropped once on start instead of lingering on every device.
@@ -73,7 +28,7 @@ function saveCombatState(state) {
 function loadCombatState() {
   const saved = readJSON('dnd-combat-state', null)
   if (!saved || !Array.isArray(saved.participants)) return saved
-  const knownIds = new Set(PLAYER_DEFAULTS.map(p => p.id))
+  const knownIds = new Set(loadPlayerGroup().map(p => p.id))
   const participants = saved.participants
     .filter(p => p?.type !== 'player' || knownIds.has(p.id))
     // Allies used to make death saves at 0 HP; now `dying` says so and their
@@ -166,7 +121,7 @@ export default function App() {
   const [audioUnlocked, setAudioUnlocked] = useState(false)
   const [musicStatus, setMusicStatus] = useState('idle')
   const [effectError, setEffectError] = useState(false)
-  const [playerProfiles, setPlayerProfiles] = useState(loadPlayerProfiles)
+  const [playerProfiles, setPlayerProfiles] = useState(loadPlayerGroup)
   const [savedCombat, setSavedCombat] = useState(() => loadCombatState())
   const [mood, setMood] = useState({ danger: 0.2, energy: 0.4, mysticism: 0.3, tone: 0.6 })
   const tvMusicRef = useRef(null)
@@ -599,11 +554,7 @@ export default function App() {
   }
 
   function updatePlayerProfile(id, name) {
-    setPlayerProfiles(prev => {
-      const next = prev.map(p => p.id === id ? { ...p, name } : p)
-      writeJSON('dnd-player-profiles', next)
-      return next
-    })
+    setPlayerProfiles(prev => savePlayerGroup(prev.map(p => p.id === id ? { ...p, name } : p)))
   }
 
   function startCombat(selectedIds, initiatives) {
@@ -778,7 +729,7 @@ export default function App() {
           room={ROOM}
           connectionStatus={tvStatus}
           connectionSince={wsSince}
-          onUpdateProfile={updatePlayerProfile}
+          onSavePlayers={next => setPlayerProfiles(savePlayerGroup(next))}
           onStart={startCombat}
           playingMusicKey={playingMusicKey}
           volume={masterVolume}

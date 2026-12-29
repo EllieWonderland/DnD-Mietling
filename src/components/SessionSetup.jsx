@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Soundboard from './Soundboard.jsx'
+import SettingsDialog from './SettingsDialog.jsx'
 import TvConnectPanel from './TvConnectPanel.jsx'
 import './SessionSetup.css'
 
@@ -9,7 +10,7 @@ export default function SessionSetup({
   connectionStatus,
   connectionSince,
   onStart,
-  onUpdateProfile,
+  onSavePlayers,
   playingMusicKey,
   volume,
   onVolumeChange,
@@ -27,8 +28,7 @@ export default function SessionSetup({
 }) {
   const [selected, setSelected] = useState(players.map(p => p.id))
   const [initiatives, setInitiatives] = useState({})
-  const [editingId, setEditingId] = useState(null)
-  const [editName, setEditName] = useState('')
+  const [showSettings, setShowSettings] = useState(false)
 
   function toggle(id) {
     setSelected(prev =>
@@ -40,19 +40,13 @@ export default function SessionSetup({
     setInitiatives(prev => ({ ...prev, [id]: val }))
   }
 
-  function startEditProfile(p) {
-    setEditingId(p.id)
-    setEditName(p.name)
-  }
-
-  function saveProfile() {
-    const name = editName.trim() || players.find(p => p.id === editingId)?.name || editingId
-    onUpdateProfile(editingId, name)
-    setEditingId(null)
-  }
-
-  function cancelEdit() {
-    setEditingId(null)
+  function saveSettings(next) {
+    // New members take part right away; removed ones must not stay selected.
+    setSelected(prev => next
+      .filter(p => prev.includes(p.id) || !players.some(old => old.id === p.id))
+      .map(p => p.id))
+    onSavePlayers(next)
+    setShowSettings(false)
   }
 
   function canStart() {
@@ -71,57 +65,46 @@ export default function SessionSetup({
               key={p.id}
               className={`player-row ${selected.includes(p.id) ? 'selected' : ''}`}
             >
-              {editingId === p.id ? (
-                <div className="profile-edit-row">
-                  <input
-                    className="profile-edit-name"
-                    value={editName}
-                    onChange={e => setEditName(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') saveProfile(); if (e.key === 'Escape') cancelEdit() }}
-                    placeholder="Name"
-                    autoFocus
-                  />
-                  <button className="profile-save-btn" onClick={saveProfile} title="Speichern">✓</button>
-                  <button className="profile-cancel-btn" onClick={cancelEdit} title="Abbrechen">✕</button>
-                </div>
-              ) : (
-                <>
-                  <label className="player-check-label">
+              <label className="player-check-label">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(p.id)}
+                  onChange={() => toggle(p.id)}
+                  className="player-checkbox"
+                />
+                <span className="player-name">{p.name}</span>
+              </label>
+              <div className="player-row-right">
+                {selected.includes(p.id) && (
+                  <div className="init-input-wrap">
+                    <span className="init-label">Initiative</span>
                     <input
-                      type="checkbox"
-                      checked={selected.includes(p.id)}
-                      onChange={() => toggle(p.id)}
-                      className="player-checkbox"
+                      type="number"
+                      inputMode="numeric"
+                      className="init-input"
+                      value={initiatives[p.id] ?? ''}
+                      onChange={e => setInit(p.id, e.target.value)}
+                      placeholder="1"
+                      min="1"
+                      max="30"
                     />
-                    <span className="player-name">{p.name}</span>
-                  </label>
-                  <div className="player-row-right">
-                    {selected.includes(p.id) && (
-                      <div className="init-input-wrap">
-                        <span className="init-label">Initiative</span>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          className="init-input"
-                          value={initiatives[p.id] ?? ''}
-                          onChange={e => setInit(p.id, e.target.value)}
-                          placeholder="1"
-                          min="1"
-                          max="30"
-                        />
-                      </div>
-                    )}
-                    <button
-                      className="profile-edit-btn"
-                      onClick={() => startEditProfile(p)}
-                      title="Profil bearbeiten"
-                    >✏️</button>
                   </div>
-                </>
-              )}
+                )}
+              </div>
             </div>
           ))}
         </div>
+
+        <button className="settings-open-btn" onClick={() => setShowSettings(true)}>
+          ⚙️ Einstellungen
+        </button>
+        {showSettings && (
+          <SettingsDialog
+            players={players}
+            onSave={saveSettings}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
 
         <button
           className="start-btn"

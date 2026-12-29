@@ -11,7 +11,7 @@ const ALL_CONDITIONS = [
 const DE_NAMES = {
   Blinded: 'Blind', Charmed: 'Bezaubert', Deafened: 'Taub',
   Exhaustion: 'Erschöpfung', Frightened: 'Verängstigt', Grappled: 'Gepackt',
-  Incapacitated: 'Handlungsunfähig', Invisible: 'Unsichtbar', Paralyzed: 'Paralysiert',
+  Incapacitated: 'Kampfunfähig', Invisible: 'Unsichtbar', Paralyzed: 'Paralysiert',
   Petrified: 'Versteinert', Poisoned: 'Vergiftet', Prone: 'Liegend',
   Restrained: 'Festgesetzt', Stunned: 'Betäubt', Unconscious: 'Bewusstlos',
   Laughing: 'Lachend',

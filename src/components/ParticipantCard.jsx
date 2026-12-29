@@ -12,7 +12,7 @@ const CONDITION_DATA = {
   Exhaustion: { icon: '💀', label: 'Erschöpfung' },
   Frightened: { icon: '😱', label: 'Verängstigt' },
   Grappled: { icon: '🤝', label: 'Gepackt' },
-  Incapacitated: { icon: '🚫', label: 'Handlungsunfähig' },
+  Incapacitated: { icon: '🚫', label: 'Kampfunfähig' },
   Invisible: { icon: '👻', label: 'Unsichtbar' },
   Paralyzed: { icon: '⚡', label: 'Paralysiert' },
   Petrified: { icon: '🗿', label: 'Versteinert' },

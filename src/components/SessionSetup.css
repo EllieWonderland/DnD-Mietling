@@ -163,34 +163,14 @@
 }
 
 
-.profile-edit-btn {
-  padding: 4px 8px;
+.settings-open-btn {
+  min-height: 44px;
+  padding: 8px 18px;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  font-size: 0.9rem;
-  color: var(--text-dim);
-  opacity: 0;
-  transition: all 0.15s;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.player-row:hover .profile-edit-btn {
-  opacity: 0.7;
-  border-color: var(--gray-dim);
-}
-
-.profile-edit-btn:hover {
-  opacity: 1 !important;
-  border-color: var(--gold) !important;
-}
-
-.profile-edit-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-size: 0.95rem;
 }
 
 .profile-edit-name {
@@ -205,30 +185,3 @@
 }
 .profile-edit-name:focus { outline: none; border-color: var(--gold); }
 
-
-.profile-save-btn {
-  padding: 6px 12px;
-  background: #2a1e08;
-  border: 1px solid var(--border-gold);
-  border-radius: 5px;
-  color: var(--gold);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.15s;
-}
-.profile-save-btn:hover { background: #3a2e10; }
-
-.profile-cancel-btn {
-  padding: 6px 10px;
-  background: transparent;
-  border: 1px solid var(--gray-dim);
-  border-radius: 5px;
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.15s;
-}
-.profile-cancel-btn:hover { border-color: var(--text-dim); color: var(--text-main); }

@@ -359,6 +359,7 @@ Ziel: Die App für beliebige Spielrunden anbieten. Der Weg ist eine **Trusted We
   - Im Setup jederzeit bearbeitbar; Entfernen mit Rückfrage.
   - `loadCombatState` prüft gegen die gespeicherte Gruppe statt gegen `PLAYER_DEFAULTS`.
   - Leere Gruppe: „Kampf beginnen" erst möglich, wenn mindestens ein Spieler ausgewählt ist (gibt es schon) und ein Hinweis, wenn keiner existiert.
+  - **Teilweise erledigt am 2026-12-29:** „⚙️ Einstellungen" im Setup: Mitglieder umbenennen, hinzufügen, entfernen (statt Rückfrage: Änderungen gelten erst mit „Speichern"). Gespeichert in `dnd-player-group`; `loadCombatState` prüft dagegen. Offen: „Eure Gruppe"-Bildschirm beim ersten Start und Wegfall von `PLAYER_DEFAULTS`.
   - **Migration der eigenen Geräte:** Die alten IDs (`athania`, `delat`, …) einmalig als Gruppe übernehmen, wenn das Gerät die App schon benutzt hat (z. B. erkennbar an `dnd-room-id` oder `dnd-combat-state`) — sonst einfach neu eintragen.
 
 - [ ] **63. Gruppe sichern (optional)**

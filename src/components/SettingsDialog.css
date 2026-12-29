@@ -1,0 +1,43 @@
+.settings-box {
+  padding: 24px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  /* Keeps the title reachable when the list is taller than the screen. */
+  justify-content: safe center;
+}
+
+.settings-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-label,
+.settings-hint {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.settings-row {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-row .profile-edit-name {
+  min-width: 0;
+  min-height: 44px;
+}
+
+.settings-remove {
+  width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--gray-dim);
+  border-radius: 6px;
+  color: var(--text-dim);
+}
+
+.settings-form .resume-actions { margin-top: 10px; }
+.settings-form .resume-btn:disabled { opacity: 0.4; cursor: not-allowed; }
